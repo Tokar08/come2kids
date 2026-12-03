@@ -7,6 +7,7 @@ class ApplicationController < ActionController::API
   include Api::ResponseFormat
   include Authenticatable
   include Authorizable
+  include ActivityLoggable
 
   before_action :set_request_context
 
