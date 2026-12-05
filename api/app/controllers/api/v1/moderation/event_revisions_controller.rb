@@ -40,8 +40,6 @@ module Api
           result = ::Moderation::DecideRevision.call(revision: revision, moderator: current_user, decision: decision,
                                                      reason: reason_param)
           if result.success?
-            log_activity(action: 'moderation.revision_decision', result: 'success', entity: revision,
-                         metadata: { decision: decision, event_id: revision.event_id })
             App::Log.info(component: 'moderation', msg: 'revision_decision', revision_id: revision.id,
                           event_id: revision.event_id, decision: decision)
           else

@@ -16,12 +16,13 @@ RSpec.describe 'Order create activity logging', type: :request do
   before { allow(ActivityLogs::LogService).to receive(:call).and_call_original }
 
   it 'writes an order.create activity log on success' do
-    expect(ActivityLogs::LogService).to receive(:call).with(hash_including(action: 'order.create', result: 'success'))
-
     post "/api/v1/events/#{event.id}/orders",
          params: { ticket_type_id: ticket_type.id, quantity: 1 },
          headers: headers
 
     expect(response).to have_http_status(:created)
+    expect(ActivityLogs::LogService).to have_received(:call).with(
+      hash_including(action: 'order.create', result: 'success')
+    )
   end
 end

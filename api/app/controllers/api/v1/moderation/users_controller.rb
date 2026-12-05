@@ -29,8 +29,6 @@ module Api
 
         def log_user_moderation(result, decision)
           if result.success?
-            log_activity(action: 'moderation.user_decision', result: 'success', entity: @user,
-                         metadata: { decision: decision })
             App::Log.info(component: 'moderation', msg: 'user_decision', user_id: @user.id, decision: decision)
           else
             App::Log.warn(component: 'moderation', msg: 'user_decision_failed', user_id: @user.id, decision: decision)

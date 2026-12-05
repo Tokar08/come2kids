@@ -61,8 +61,6 @@ module Api
 
         def log_moderation_org(result, decision)
           if result.success?
-            log_activity(action: 'moderation.organization_decision', result: 'success', entity: @organization,
-                         metadata: { decision: decision })
             App::Log.info(component: 'moderation', msg: 'organization_decision',
                           organization_id: @organization.id, decision: decision)
           else

@@ -35,8 +35,6 @@ module Api
           result = ::Moderation::DecideEvent.call(event: event, moderator: current_user, decision: decision,
                                                   reason: reason_param)
           if result.success?
-            log_activity(action: 'moderation.event_decision', result: 'success', entity: event,
-                         metadata: { decision: decision })
             App::Log.info(component: 'moderation', msg: 'event_decision', event_id: event.id, decision: decision)
           else
             App::Log.warn(component: 'moderation', msg: 'event_decision_failed', event_id: event.id, decision: decision)
