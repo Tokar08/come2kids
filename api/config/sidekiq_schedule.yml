@@ -31,3 +31,9 @@ emails_process_outbox:
   class: "Emails::ProcessOutboxJob"
   queue: mailers
   description: "Every minute: enqueue missing purchase emails and deliver due outbox rows"
+
+expire_ownership_transfers:
+  cron: "0 * * * *"
+  class: "ExpireOwnershipTransfersJob"
+  queue: default
+  description: "Hourly: expire pending ownership transfers older than 7 days (US-15.1)"
