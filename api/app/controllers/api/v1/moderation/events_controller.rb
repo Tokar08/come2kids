@@ -43,6 +43,11 @@ module Api
           authorize [ :moderation, event ], :decide?
           result = ::Moderation::DecideEvent.call(event: event, moderator: current_user, decision: decision,
                                                   reason: reason_param)
+          if result.success?
+            App::Log.info(component: 'moderation', msg: 'event_decision', event_id: event.id, decision: decision)
+          else
+            App::Log.warn(component: 'moderation', msg: 'event_decision_failed', event_id: event.id, decision: decision)
+          end
           Caching::Invalidator.event_changed!(event.id)
           Caching::Invalidator.moderation_queues_changed!
           render_result(result, blueprint: Api::ModerationEventBlueprint)

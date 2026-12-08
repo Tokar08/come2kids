@@ -116,6 +116,7 @@ Rails.application.routes.draw do
         resources :managers, only: [:index, :create, :destroy],
                   controller: 'organizations/managers',
                   param: :user_id
+        resources :ownership_transfers, only: :create, controller: 'organizations/ownership_transfers'
       end
 
       resources :events, only: [] do
@@ -144,6 +145,13 @@ Rails.application.routes.draw do
 
       resources :orders, only: [ :show ] do
         get :my, on: :collection
+      end
+
+      resources :ownership_transfers, only: :destroy do
+        member do
+          post :accept
+          post :decline
+        end
       end
 
       resources :tickets, only: [ :show ] do
