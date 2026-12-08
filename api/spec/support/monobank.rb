@@ -6,6 +6,7 @@ RSpec.configure do |config|
     ENV['MONOBANK_API_BASE_URL'] ||= 'https://api.monobank.test'
     ENV['MONOBANK_REDIRECT_URL'] ||= 'http://localhost:5173/orders/payment-result'
     ENV['MONOBANK_WEBHOOK_URL'] ||= 'http://localhost:3000/api/v1/payments/monobank/webhook'
+    ENV.delete('MONOBANK_PUBLIC_KEY')
   end
 
   config.around do |example|

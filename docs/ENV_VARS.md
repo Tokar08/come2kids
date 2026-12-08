@@ -102,6 +102,7 @@ Internship uses the **test environment** only, with one shared token for the who
 | `MONOBANK_API_BASE_URL` | `https://api.monobank.ua` | Acquiring API base URL |
 | `MONOBANK_REDIRECT_URL` | — | Where monobank sends the buyer after payment |
 | `MONOBANK_WEBHOOK_URL` | — | Public URL of `POST /api/v1/payments/monobank/webhook` |
+| `MONOBANK_PUBLIC_KEY` | _(optional)_ | Raw PEM for webhook `X-Sign` verification; when unset, the key is loaded from `/api/merchant/pubkey` and cached |
 
 ### Test cards and local webhooks
 

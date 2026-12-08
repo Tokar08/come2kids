@@ -1,10 +1,13 @@
 # frozen_string_literal: true
 
+require 'openssl'
+require 'base64'
+
 module Payments
   module Monobank
     # In-memory double used by specs. Never talks to the network.
     class FakeClient
-      attr_reader :invoices, :create_calls, :status_calls
+      attr_reader :invoices, :create_calls, :status_calls, :signing_key
 
       def initialize
         @invoices = {}
@@ -12,12 +15,7 @@ module Payments
         @status_calls = []
         @create_error = nil
         @status_overrides = {}
-        @public_key_pem = <<~PEM
-          -----BEGIN PUBLIC KEY-----
-          MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEtestFakeMonobankPublicKeyValue
-          ForSpecsOnlyNotARealKeyXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX==
-          -----END PUBLIC KEY-----
-        PEM
+        @signing_key = OpenSSL::PKey::EC.generate('prime256v1')
       end
 
       def fail_next_create!(error = Client::ApiError.new('forced failure'))
@@ -61,8 +59,13 @@ module Payments
         end
       end
 
+      # Matches monobank `/api/merchant/pubkey`: PEM wrapped in Base64.
       def public_key
-        { 'key' => @public_key_pem }
+        { 'key' => Base64.strict_encode64(@signing_key.public_to_pem) }
+      end
+
+      def sign(body)
+        Base64.strict_encode64(@signing_key.sign(OpenSSL::Digest.new('SHA256'), body))
       end
     end
   end

@@ -29,4 +29,15 @@ RSpec.describe Payments::Monobank::FakeClient do
       )
     }.to raise_error(Payments::Monobank::Client::ApiError)
   end
+
+  it 'exposes a base64 PEM public key and can sign webhook bodies' do
+    key = client.public_key.fetch('key')
+    pem = Base64.decode64(key)
+    expect(pem).to include('BEGIN PUBLIC KEY')
+
+    body = '{"invoiceId":"inv-1"}'
+    signature = client.sign(body)
+    ec = OpenSSL::PKey::EC.new(pem)
+    expect(ec.verify(OpenSSL::Digest.new('SHA256'), Base64.decode64(signature), body)).to be(true)
+  end
 end

@@ -3,8 +3,7 @@
 require 'rails_helper'
 
 RSpec.describe 'POST /api/v1/payments/monobank/webhook', type: :request do
-  let(:ec_key) { OpenSSL::PKey::EC.generate('prime256v1') }
-  let(:pem) { ec_key.public_to_pem }
+  let(:fake) { Payments::Monobank::FakeClient.new }
   let(:payload) do
     {
       'invoiceId' => 'inv-webhook-1',
@@ -13,13 +12,9 @@ RSpec.describe 'POST /api/v1/payments/monobank/webhook', type: :request do
     }
   end
   let(:raw_body) { payload.to_json }
-  let(:signature) do
-    Base64.strict_encode64(ec_key.sign(OpenSSL::Digest.new('SHA256'), raw_body))
-  end
+  let(:signature) { fake.sign(raw_body) }
 
   before do
-    fake = Payments::Monobank::FakeClient.new
-    allow(fake).to receive(:public_key).and_return({ 'key' => pem })
     Payments::Monobank::ClientResolver.use(fake)
     Rails.cache.delete(Payments::Monobank::SignatureVerifier::CACHE_KEY)
 

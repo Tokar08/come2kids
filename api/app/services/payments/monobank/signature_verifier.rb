@@ -36,9 +36,24 @@ module Payments
 
       def refresh_pem!
         Payments::Log.info(msg: 'monobank_pubkey_cache_refresh')
-        pem = @client.public_key.fetch('key')
+        pem = resolve_pem
         Rails.cache.write(CACHE_KEY, pem, expires_in: 1.hour)
         pem
+      end
+
+      def resolve_pem
+        env_pem = ENV['MONOBANK_PUBLIC_KEY'].presence
+        return env_pem if env_pem
+
+        decode_api_key(@client.public_key.fetch('key'))
+      end
+
+      # monobank returns Base64(PEM); accept raw PEM too for local overrides.
+      def decode_api_key(key)
+        return key if key.include?('BEGIN')
+
+        decoded = Base64.decode64(key)
+        decoded.include?('BEGIN') ? decoded : key
       end
 
       def verify_with(pem, raw_body, signature_base64)
