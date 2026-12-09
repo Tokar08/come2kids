@@ -1,9 +1,13 @@
-name: CI
+name: CI Rails
 
 on:
   pull_request:
+    paths:
+      - 'api/**'
   push:
     branches: [ main ]
+    paths:
+      - 'api/**'
 
 permissions:
   contents: read
