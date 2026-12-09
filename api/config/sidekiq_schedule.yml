@@ -37,3 +37,9 @@ expire_ownership_transfers:
   class: "ExpireOwnershipTransfersJob"
   queue: default
   description: "Hourly: expire pending ownership transfers older than 7 days (US-15.1)"
+
+payments_reconcile_pending:
+  cron: "*/2 * * * *"
+  class: "Payments::ReconcilePendingJob"
+  queue: default
+  description: "Every 2 minutes: poll monobank for pending invoices when webhooks are missed"
