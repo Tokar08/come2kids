@@ -1,4 +1,4 @@
-import { apiRequest, ApiRequestError } from '@/services/apiClient'
+import { apiRequest, ApiRequestError } from '@/services/api-client'
 
 describe('apiRequest', () => {
   const fetchMock = jest.fn()
