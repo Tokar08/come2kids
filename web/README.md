@@ -44,8 +44,8 @@ Rails API (default http://localhost:3000), so no CORS setup is needed locally.
 
 - Imports use the `@/` alias for `src/` (vite.config.ts, tsconfig.app.json, jest.config.cjs).
 - File and folder names inside `src/` must be kebab-case (enforced by
-`eslint-plugin-check-file`). Component identifiers stay PascalCase — the rule
-checks file names only.
+  `eslint-plugin-check-file`). Component identifiers stay PascalCase — the rule
+  checks file names only.
 
 ## Environment variables
 
