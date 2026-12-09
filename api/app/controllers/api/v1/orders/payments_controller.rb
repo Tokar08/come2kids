@@ -19,7 +19,7 @@ module Api
             render_error(
               code: 'PAYMENT_INVOICE_FAILED',
               message: result.failure.message,
-              status: :unprocessable_entity
+              status: :unprocessable_content
             )
           end
         end

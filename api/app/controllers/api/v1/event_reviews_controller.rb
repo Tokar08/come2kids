@@ -39,7 +39,7 @@ module Api
         render_error(code: 'TICKET_REQUIRED', message: e.message, status: :forbidden)
       rescue EventReviews::CreateService::EventNotEndedError => e
         App::Log.warn(component: 'reviews', msg: 'event_review_failed', reason: 'event_not_ended')
-        render_error(code: 'EVENT_NOT_ENDED', message: e.message, status: :unprocessable_entity)
+        render_error(code: 'EVENT_NOT_ENDED', message: e.message, status: :unprocessable_content)
       end
 
       def update

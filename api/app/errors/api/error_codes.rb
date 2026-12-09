@@ -39,7 +39,7 @@ module Api
       FORBIDDEN => :forbidden,
       NOT_FOUND => :not_found,
       CONFLICT => :conflict,
-      VALIDATION_FAILED => :unprocessable_entity,
+      VALIDATION_FAILED => :unprocessable_content,
       TOO_MANY_REQUESTS => :too_many_requests,
       INTERNAL_SERVER_ERROR => :internal_server_error,
       INVALID_CREDENTIALS => :unauthorized,
@@ -53,10 +53,10 @@ module Api
       APPEAL_COOLDOWN => :too_many_requests,
       APPEAL_TOKEN_SCOPE => :forbidden,
       SUBSCRIPTION_ALREADY_EXISTS => :conflict,
-      SUBSCRIPTION_TARGET_UNAVAILABLE => :unprocessable_entity,
+      SUBSCRIPTION_TARGET_UNAVAILABLE => :unprocessable_content,
       OWNERSHIP_TRANSFER_PENDING => :conflict,
       OWNERSHIP_TRANSFER_EXPIRED => :conflict,
-      RECIPIENT_ALREADY_OWNER => :unprocessable_entity
+      RECIPIENT_ALREADY_OWNER => :unprocessable_content
     }.freeze
   end
 end
