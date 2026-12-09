@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class ApplicationController < ActionController::API
+  include ActiveStorage::SetCurrent
   include LocaleHandling
   include ErrorHandling
   include Api::QueryParameters

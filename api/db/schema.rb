@@ -343,6 +343,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_085347) do
     t.check_constraint "status::text = ANY (ARRAY['pending'::character varying::text, 'accepted'::character varying::text, 'declined'::character varying::text, 'cancelled'::character varying::text, 'expired'::character varying::text])", name: "chk_ownership_transfers_status"
   end
 
+  create_table "payments", force: :cascade do |t|
+    t.bigint "order_id", null: false
+    t.string "provider", default: "monobank", null: false
+    t.string "invoice_id", null: false
+    t.string "page_url", null: false
+    t.integer "amount", null: false
+    t.string "currency", default: "980", null: false
+    t.string "status", default: "created", null: false
+    t.string "err_code"
+    t.string "failure_reason"
+    t.datetime "remote_modified_at"
+    t.jsonb "last_webhook_payload"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["invoice_id"], name: "index_payments_on_invoice_id", unique: true
+    t.index ["order_id"], name: "index_payments_on_order_id"
+    t.check_constraint "amount >= 0", name: "chk_payments_amount_non_negative"
+    t.check_constraint "status::text = ANY (ARRAY['created'::character varying::text, 'processing'::character varying::text, 'success'::character varying::text, 'failure'::character varying::text, 'expired'::character varying::text])", name: "chk_payments_status"
+  end
+
   create_table "questions", force: :cascade do |t|
     t.bigint "author_id", null: false
     t.string "target_type", null: false
@@ -479,6 +499,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_085347) do
   add_foreign_key "ownership_transfers", "organizations"
   add_foreign_key "ownership_transfers", "users", column: "from_user_id"
   add_foreign_key "ownership_transfers", "users", column: "to_user_id"
+  add_foreign_key "payments", "orders"
   add_foreign_key "questions", "users", column: "author_id", on_delete: :cascade
   add_foreign_key "subscriptions", "users", on_delete: :cascade
   add_foreign_key "ticket_types", "events", on_delete: :cascade

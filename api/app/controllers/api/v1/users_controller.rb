@@ -23,7 +23,7 @@ module Api
         else
           log_activity(action: 'user.profile_update', result: 'failure', entity: current_user)
           render json: { errors: current_user.errors.full_messages },
-                status: :unprocessable_entity
+                status: :unprocessable_content
         end
       end
 

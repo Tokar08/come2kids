@@ -8,7 +8,7 @@ module Api
       def my
         authorize Order
         orders, pagination = paginate_collection(
-          Order.where(user: current_user).includes(tickets: :ticket_type),
+          Order.where(user: current_user).includes(:payments, tickets: :ticket_type),
           sortable: { created_at: :created_at, status: :status },
           filterable: { status: :status },
           default_sort: :created_at
@@ -18,7 +18,7 @@ module Api
       end
 
       def show
-        order = Order.includes(tickets: :ticket_type).find(params[:id])
+        order = Order.includes(:payments, tickets: :ticket_type).find(params[:id])
         authorize order
 
         render_resource order, blueprint: Api::OrderBlueprint
@@ -49,10 +49,12 @@ module Api
         render_error(code: 'IDEMPOTENCY_CONFLICT', message: e.message, status: :conflict)
       rescue OrderCreationService::TicketsSoldOutError => e
         App::Log.warn(component: 'orders', msg: 'order_create_failed', reason: 'sold_out', event_id: params[:event_id])
-        render_error(code: 'EVENT_SOLD_OUT', message: e.message, status: :unprocessable_entity)
+        render_error(code: 'EVENT_SOLD_OUT', message: e.message, status: :unprocessable_content)
+      rescue OrderCreationService::InvoiceCreationError => e
+        render_error(code: 'PAYMENT_INVOICE_FAILED', message: e.message, status: :unprocessable_content)
       rescue OrderCreationService::EventNotPublishedError, OrderCreationService::InvalidQuantityError => e
         App::Log.warn(component: 'orders', msg: 'order_create_failed', reason: e.class.name.demodulize)
-        render_error(code: 'UNPROCESSABLE_ENTITY', message: e.message, status: :unprocessable_entity)
+        render_error(code: 'UNPROCESSABLE_ENTITY', message: e.message, status: :unprocessable_content)
       end
     end
   end
