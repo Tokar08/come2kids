@@ -30,6 +30,8 @@ Rails API (default http://localhost:3000), so no CORS setup is needed locally.
 | `npm run test:watch`    | Jest in watch mode                   |
 | `npm run test:coverage` | Jest with coverage                   |
 | `npm run check`         | format + lint + format check + tests |
+| `npm run lint:css`      | Stylelint (CSS)                      |
+| `npm run lint:css:fix`  | Stylelint with autofix               |
 
 ## Structure
 
