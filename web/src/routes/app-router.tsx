@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom'
 import { MainLayout } from '@/layouts/main-layout'
+import { HomePage } from '@/pages/home-page'
 import { NotFoundPage } from '@/pages/not-found-page'
 import { GuestRoute } from '@/routes/guest-route'
 import { ModeratorRoute } from '@/routes/moderator-route'
@@ -14,7 +15,7 @@ export function AppRouter({ user }: AppRouterProps) {
   return (
     <Routes>
       <Route element={<MainLayout />}>
-        <Route path="/" element={<div>Головна сторінка</div>} />
+        <Route path="/" element={<HomePage />} />
         <Route path="/events" element={<div>Список подій</div>} />
         <Route path="/events/:id" element={<div>Деталі події</div>} />
 
