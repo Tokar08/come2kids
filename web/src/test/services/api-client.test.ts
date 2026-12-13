@@ -1,34 +1,133 @@
-import { apiRequest, ApiRequestError } from '@/services/api-client'
+import {
+  AxiosError,
+  AxiosHeaders,
+  type AxiosAdapter,
+  type AxiosResponse,
+  type InternalAxiosRequestConfig,
+} from 'axios'
+import { apiClient, apiRequest, ApiRequestError } from '@/services/api-client'
+import { redirectToLogin } from '@/services/auth-redirect'
 
-describe('apiRequest', () => {
-  const fetchMock = jest.fn()
+jest.mock('@/services/auth-redirect')
+
+const seen: InternalAxiosRequestConfig[] = []
+let reply: { status: number; data: unknown } = { status: 200, data: [] }
+let networkError = false
+
+const adapter: AxiosAdapter = (config) => {
+  seen.push(config)
+  if (networkError) return Promise.reject(new Error('Network Error'))
+  const response: AxiosResponse = {
+    data: reply.data,
+    status: reply.status,
+    statusText: '',
+    headers: new AxiosHeaders(),
+    config,
+  }
+  if (reply.status < 200 || reply.status >= 300) {
+    return Promise.reject(
+      new AxiosError(
+        'Request failed with status code ' + reply.status,
+        AxiosError.ERR_BAD_REQUEST,
+        config,
+        undefined,
+        response,
+      ),
+    )
+  }
+  return Promise.resolve(response)
+}
+
+describe('apiClient', () => {
+  const originalBaseURL = apiClient.defaults.baseURL
+  const originalAdapter = apiClient.defaults.adapter
 
   beforeEach(() => {
-    fetchMock.mockReset()
-    globalThis.fetch = fetchMock as unknown as typeof fetch
+    seen.length = 0
+    reply = { status: 200, data: [] }
+    networkError = false
+    localStorage.clear()
+    apiClient.defaults.adapter = adapter
+    jest.mocked(redirectToLogin).mockClear()
   })
 
-  it('returns parsed JSON on success', async () => {
-    fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => ({ id: 7 }) })
+  afterEach(() => {
+    apiClient.defaults.baseURL = originalBaseURL
+    apiClient.defaults.adapter = originalAdapter
+  })
 
-    await expect(apiRequest<{ id: number }>('/api/v1/tickets/7')).resolves.toEqual({ id: 7 })
-    expect(fetchMock).toHaveBeenCalledWith('/api/v1/tickets/7', expect.any(Object))
+  it('sends the stored token as a Bearer header', async () => {
+    localStorage.setItem('access_token', 'secret-token')
+
+    await apiRequest('/api/v1/tickets')
+
+    expect(seen[0].headers.get('Authorization')).toBe('Bearer secret-token')
+  })
+
+  it('sends public requests without an Authorization header', async () => {
+    await expect(apiRequest('/api/v1/tickets')).resolves.toEqual([])
+
+    expect(seen[0].headers.has('Authorization')).toBe(false)
+  })
+
+  it('applies the configured baseURL to relative paths', async () => {
+    apiClient.defaults.baseURL = 'https://api.test'
+
+    await apiRequest('/ping')
+
+    expect(`${seen[0].baseURL}${seen[0].url}`).toBe('https://api.test/ping')
+  })
+
+  it('throws ApiRequestError with the backend code and details on 422', async () => {
+    const details = [{ field: 'email', message: 'is invalid' }]
+    reply = {
+      status: 422,
+      data: { code: 'VALIDATION_FAILED', message: 'Validation failed', details },
+    }
+
+    const request = apiRequest('/api/v1/tickets', { method: 'POST', data: {} })
+
+    await expect(request).rejects.toBeInstanceOf(ApiRequestError)
+    await expect(request).rejects.toMatchObject({
+      status: 422,
+      code: 'VALIDATION_FAILED',
+      details,
+    })
+  })
+
+  it('falls back to UNKNOWN when the error body is not JSON', async () => {
+    reply = { status: 500, data: 'Internal Server Error' }
+
+    const request = apiRequest('/api/v1/boom')
+
+    await expect(request).rejects.toBeInstanceOf(ApiRequestError)
+    await expect(request).rejects.toMatchObject({ status: 500, code: 'UNKNOWN' })
+  })
+
+  it('clears the token and redirects to login on 401', async () => {
+    localStorage.setItem('access_token', 'expired-token')
+    reply = { status: 401, data: { code: 'UNAUTHORIZED', message: 'Token expired' } }
+
+    const request = apiRequest('/api/v1/me')
+
+    await expect(request).rejects.toBeInstanceOf(ApiRequestError)
+    await expect(request).rejects.toMatchObject({ status: 401 })
+    expect(localStorage.getItem('access_token')).toBeNull()
+    expect(jest.mocked(redirectToLogin)).toHaveBeenCalled()
   })
 
   it('returns undefined for a 204 response', async () => {
-    fetchMock.mockResolvedValue({ ok: true, status: 204 })
+    reply = { status: 204, data: undefined }
 
-    await expect(apiRequest('/api/v1/tickets/7')).resolves.toBeUndefined()
+    await expect(apiRequest('/api/v1/tickets/7', { method: 'DELETE' })).resolves.toBeUndefined()
   })
 
-  it('throws ApiRequestError with the backend code', async () => {
-    fetchMock.mockResolvedValue({
-      ok: false,
-      status: 404,
-      statusText: 'Not Found',
-      json: async () => ({ code: 'NOT_FOUND', message: 'Ticket not found.' }),
-    })
+  it('throws ApiRequestError with UNKNOWN on a network error', async () => {
+    networkError = true
 
-    await expect(apiRequest('/api/v1/tickets/0')).rejects.toBeInstanceOf(ApiRequestError)
+    const request = apiRequest('/api/v1/offline')
+
+    await expect(request).rejects.toBeInstanceOf(ApiRequestError)
+    await expect(request).rejects.toMatchObject({ status: 0, code: 'UNKNOWN' })
   })
 })

@@ -47,6 +47,15 @@ Rails API (default http://localhost:3000), so no CORS setup is needed locally.
   `eslint-plugin-check-file`). Component identifiers stay PascalCase — the rule
   checks file names only.
 
+## API client
+
+`src/services/api-client.ts` exports the axios instance `apiClient` and the typed
+`apiRequest<T>` helper. The request interceptor adds `Authorization: Bearer <token>`
+from `localStorage` (`access_token`) when a token is present; public calls go without
+the header. The response interceptor converts failures into `ApiRequestError` (status,
+backend `code` and `details`); on 401 it clears the token and redirects to `/login`.
+`baseURL` comes from `config/env.ts`.
+
 ## Environment variables
 
 Only variables prefixed with `VITE_` reach the browser; they are injected at build
