@@ -181,7 +181,7 @@ GEM
     hashery (2.2.2)
     i18n (1.15.2)
       concurrent-ruby (~> 1.0)
-    image_processing (2.2.2)
+    image_processing (2.3.1)
     io-console (0.9.5)
     irb (1.19.0)
       pp (>= 0.6.0)
@@ -515,7 +515,7 @@ DEPENDENCIES
   faraday (~> 2.12)
   faraday-retry (~> 2.2)
   fiddle
-  image_processing (~> 2.2)
+  image_processing (~> 2.3)
   jwt (~> 3.3)
   kamal
   mailtrap
@@ -614,7 +614,7 @@ CHECKSUMS
   hashdiff (1.3.0) sha256=0b6724b8f3fef3961acc09489b175698ce0b7fd22c9cc5aa559d280cc6b65649
   hashery (2.2.2) sha256=786b64d98ecb889caa854c7dc916ee016a87c817a7af0dd8d0df66bb585f19e5
   i18n (1.15.2) sha256=00f9eb62412fe593b2a65a97daa75300d37abb8f7202ec748e94b6d46a9dd1b5
-  image_processing (2.2.2) sha256=c702311320539bc07eefa6a4614d7f87aec40df0862deb8cc4a876e9e7d72e73
+  image_processing (2.3.1) sha256=e945d18561dfef020ab4e8c1b672bd682642581313605db91332b95f2c7d5f74
   io-console (0.9.5) sha256=83dd9bbf4c4680416629245b39cd4212eb5f4d9a4ea91804870c1f6b846414d5
   irb (1.19.0) sha256=55ee56acbdd6c9fe06a2e6909f46a24e5c41f45f16906bab04e8049cf46f1d27
   jmespath (1.6.2) sha256=238d774a58723d6c090494c8879b5e9918c19485f7e840f2c1c7532cf84ebcb1
