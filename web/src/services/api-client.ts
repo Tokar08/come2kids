@@ -1,5 +1,13 @@
+import axios, {
+  AxiosError,
+  type AxiosInstance,
+  type AxiosRequestConfig,
+  type InternalAxiosRequestConfig,
+} from 'axios'
 import { env } from '@/config'
+import { redirectToLogin } from '@/services/auth-redirect'
 import type { ApiError } from '@/types'
+
 
 export class ApiRequestError extends Error {
   readonly status: number
@@ -15,24 +23,43 @@ export class ApiRequestError extends Error {
   }
 }
 
-export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${env.apiBaseUrl}${path}`, {
-    ...init,
-    headers: { Accept: 'application/json', ...init?.headers },
-  })
+export const apiClient: AxiosInstance = axios.create({
+  baseURL: env.apiBaseUrl,
+  headers: { Accept: 'application/json' },
+})
 
-  if (!response.ok) {
-    const payload = (await response.json().catch(() => null)) as ApiError | null
-
-    throw new ApiRequestError(
-      response.status,
-      payload ?? { code: 'UNKNOWN', message: response.statusText },
-    )
+apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
+  try {
+    const token = localStorage.getItem('access_token')
+    if (token) config.headers.set('Authorization', `Bearer ${token}`)
+    return config
+  } catch (error) {
+    return Promise.reject(error)
   }
+})
 
-  if (response.status === 204) {
-    return undefined as T
-  }
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error: AxiosError<ApiError>) => {
+    if (error.response?.status === 401) {
+      localStorage.removeItem('access_token')
+      redirectToLogin()
+    }
+    const status = error.response?.status ?? 0
+    const data: unknown = error.response?.data
+    const payload =
+      typeof data === 'object' &&
+      data !== null &&
+      typeof (data as ApiError).code === 'string' &&
+      typeof (data as ApiError).message === 'string'
+        ? (data as ApiError)
+        : undefined
+    throw new ApiRequestError(status, payload ?? { code: 'UNKNOWN', message: error.message })
+  },
+)
 
-  return (await response.json()) as T
+export async function apiRequest<T>(path: string, config?: AxiosRequestConfig): Promise<T> {
+  const response = await apiClient.request<T>({ ...config, url: path })
+  if (response.status === 204) return undefined as T
+  return response.data
 }

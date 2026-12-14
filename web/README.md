@@ -30,6 +30,8 @@ Rails API (default http://localhost:3000), so no CORS setup is needed locally.
 | `npm run test:watch`    | Jest in watch mode                   |
 | `npm run test:coverage` | Jest with coverage                   |
 | `npm run check`         | format + lint + format check + tests |
+| `npm run lint:css`      | Stylelint (CSS)                      |
+| `npm run lint:css:fix`  | Stylelint with autofix               |
 
 ## Structure
 
@@ -46,6 +48,15 @@ Rails API (default http://localhost:3000), so no CORS setup is needed locally.
 - File and folder names inside `src/` must be kebab-case (enforced by
   `eslint-plugin-check-file`). Component identifiers stay PascalCase — the rule
   checks file names only.
+
+## API client
+
+`src/services/api-client.ts` exports the axios instance `apiClient` and the typed
+`apiRequest<T>` helper. The request interceptor adds `Authorization: Bearer <token>`
+from `localStorage` (`access_token`) when a token is present; public calls go without
+the header. The response interceptor converts failures into `ApiRequestError` (status,
+backend `code` and `details`); on 401 it clears the token and redirects to `/login`.
+`baseURL` comes from `config/env.ts`.
 
 ## Environment variables
 
