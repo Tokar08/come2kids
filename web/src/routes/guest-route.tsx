@@ -1,5 +1,5 @@
 import { Navigate, Outlet } from 'react-router-dom'
-import type { AuthUser } from '@/types/auth'
+import type { AuthUser } from '@/types'
 
 interface GuestRouteProps {
   user: AuthUser | null

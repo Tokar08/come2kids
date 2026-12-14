@@ -1,5 +1,5 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
-import type { AuthUser } from '@/types/auth'
+import type { AuthUser } from '@/types'
 
 interface ModeratorRouteProps {
   user: AuthUser | null

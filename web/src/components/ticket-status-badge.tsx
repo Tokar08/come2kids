@@ -1,5 +1,5 @@
-import type { TicketStatus } from '@/types/api'
-import { cn } from '@/utils/cn'
+import type { TicketStatus } from '@/types'
+import { cn } from '@/utils'
 
 const LABELS: Record<TicketStatus, string> = {
   valid: 'Дійсний',

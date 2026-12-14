@@ -1,10 +1,9 @@
 import { Route, Routes } from 'react-router-dom'
 import { MainLayout } from '@/layouts/main-layout'
-import { HomePage } from '@/pages/home-page'
-import { NotFoundPage } from '@/pages/not-found-page'
-import { GuestRoute } from '@/routes/guest-route'
-import { ModeratorRoute } from '@/routes/moderator-route'
-import { ProtectedRoute } from '@/routes/protected-route'
+import { HomePage, NotFoundPage } from '@/pages'
+
+import { GuestRoute, ModeratorRoute, ProtectedRoute } from '@/routes'
+
 import type { AuthUser } from '@/types/auth'
 
 interface AppRouterProps {

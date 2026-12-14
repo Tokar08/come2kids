@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
-import { TicketStatusBadge } from '@/components/ticket-status-badge'
-import { fetchHealth } from '@/services/health'
+import { TicketStatusBadge } from '@/components'
+import { fetchHealth } from '@/services'
 
 type HealthState = 'loading' | 'up' | 'down'
 
