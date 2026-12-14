@@ -1,4 +1,4 @@
-import { Navigate, Outlet } from 'react-router-dom'
+import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import type { AuthUser } from '@/types/auth'
 
 interface ModeratorRouteProps {
@@ -6,8 +6,9 @@ interface ModeratorRouteProps {
 }
 
 export function ModeratorRoute({ user }: ModeratorRouteProps) {
+  const location = useLocation()
   if (!user) {
-    return <Navigate to="/login" replace />
+    return <Navigate to="/login" replace state={{ from: location }} />
   }
 
   if (user.platform_role !== 'moderator') {

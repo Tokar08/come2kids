@@ -1,4 +1,4 @@
-import { Navigate, Outlet } from 'react-router-dom'
+import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import type { AuthUser } from '@/types/auth'
 
 interface ProtectedRouteProps {
@@ -6,8 +6,10 @@ interface ProtectedRouteProps {
 }
 
 export function ProtectedRoute({ user }: ProtectedRouteProps) {
+  const location = useLocation()
+
   if (!user) {
-    return <Navigate to="/login" replace />
+    return <Navigate to="/login" replace state={{ from: location }} />
   }
 
   return <Outlet />
