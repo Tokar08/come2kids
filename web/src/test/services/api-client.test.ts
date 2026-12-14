@@ -5,8 +5,8 @@ import {
   type AxiosResponse,
   type InternalAxiosRequestConfig,
 } from 'axios'
-import { apiClient, apiRequest, ApiRequestError } from '@/services/api-client'
-import { redirectToLogin } from '@/services/auth-redirect'
+import { apiClient, apiRequest, ApiRequestError } from '@/services'
+import { redirectToLogin } from '@/services'
 
 jest.mock('@/services/auth-redirect')
 

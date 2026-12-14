@@ -1,4 +1,4 @@
-import { cn } from '@/utils/cn'
+import { cn } from '@/utils'
 
 describe('cn', () => {
   it('joins truthy class names', () => {

@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { AppRouter } from '@/routes/app-router'
-import type { AuthUser } from '@/types/auth'
+import { AppRouter } from '@/routes'
+import type { AuthUser } from '@/types'
 
 jest.mock('@/pages/home-page', () => ({
   HomePage: () => <div>Home Page</div>,

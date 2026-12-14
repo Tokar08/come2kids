@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 
-import { TicketStatusBadge } from '@/components/ticket-status-badge'
+import { TicketStatusBadge } from '@/components'
 
 describe('TicketStatusBadge', () => {
   it('renders the Ukrainian label for a valid ticket', () => {
