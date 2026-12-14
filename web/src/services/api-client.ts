@@ -5,9 +5,8 @@ import axios, {
   type InternalAxiosRequestConfig,
 } from 'axios'
 import { env } from '@/config'
-import { redirectToLogin } from '@/services/auth-redirect'
+import { redirectToLogin } from '@/services'
 import type { ApiError } from '@/types'
-
 
 export class ApiRequestError extends Error {
   readonly status: number
