@@ -1,5 +1,5 @@
-import { env } from '@/config/env'
-import type { ApiError } from '@/types/api'
+import { env } from '@/config'
+import type { ApiError } from '@/types'
 
 export class ApiRequestError extends Error {
   readonly status: number
