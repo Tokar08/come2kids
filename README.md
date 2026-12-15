@@ -5,7 +5,7 @@
 This repository is organized into three top-level areas:
 
 - **api/** — The Rails API application, including models, controllers, policies, tests, and generated Swagger documentation.
-- **web/** — Placeholder for the future frontend application. Contains documentation only at this stage.
+- **web/** — React + Vite + TypeScript frontend (Tailwind CSS, React Router, Jest). Setup, scripts and structure: `web/README.md`.
 - **docs/** — Project documentation: setup instructions, environment variables, database notes, API summaries, and user stories.
 
 ---
@@ -65,6 +65,7 @@ Inside psql:
 
 #### 4. Node.js + npm (Frontend Dependencies)
 
+Node.js **22+** is required by `web/` (see `engines` in `web/package.json`).
 Download and install from [nodejs.org](https://nodejs.org/).
 
 Verify:

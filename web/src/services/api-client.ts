@@ -41,7 +41,6 @@ apiClient.interceptors.response.use(
   (response) => response,
   (error: AxiosError<ApiError>) => {
     if (error.response?.status === 401) {
-      localStorage.removeItem('access_token')
       redirectToLogin()
     }
     const status = error.response?.status ?? 0
