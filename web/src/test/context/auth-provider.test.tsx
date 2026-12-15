@@ -1,12 +1,16 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { AuthProvider, useAuth } from '@/context'
-import { getMe, login as loginRequest } from '@/services'
+import { ApiRequestError, getMe, login as loginRequest } from '@/services'
 import type { AuthUser } from '@/types'
 
-jest.mock('@/services', () => ({
-  login: jest.fn(),
-  getMe: jest.fn(),
-}))
+jest.mock('@/services', () => {
+  const actual = jest.requireActual<typeof import('@/services')>('@/services')
+  return {
+    ...actual,
+    login: jest.fn(),
+    getMe: jest.fn(),
+  }
+})
 
 const mockUser: AuthUser = {
   id: 1,
@@ -15,21 +19,27 @@ const mockUser: AuthUser = {
 }
 
 function AuthConsumer() {
-  const { user, isLoading, login, logout } = useAuth()
+  const { user, isLoading, sessionError, login, logout, retrySession } = useAuth()
 
   if (isLoading) return <div>loading</div>
 
   return (
     <div>
       <div data-testid="user-email">{user ? user.email : 'guest'}</div>
+      {sessionError && <div data-testid="session-error">{sessionError}</div>}
       <button
         type="button"
-        onClick={() => void login({ email: 'user@example.com', password: 'secret' })}
+        onClick={() => {
+          void login({ email: 'user@example.com', password: 'secret' }).catch(() => undefined)
+        }}
       >
         login
       </button>
       <button type="button" onClick={logout}>
         logout
+      </button>
+      <button type="button" onClick={retrySession}>
+        retry
       </button>
     </div>
   )
@@ -68,12 +78,18 @@ describe('AuthProvider', () => {
     await waitFor(() => {
       expect(screen.getByTestId('user-email')).toHaveTextContent('user@example.com')
     })
-    expect(jest.mocked(getMe)).toHaveBeenCalledWith({ skipAuthRedirect: true })
+    expect(jest.mocked(getMe)).toHaveBeenCalledWith(
+      expect.objectContaining({ skipAuthRedirect: true, timeout: 8000 }),
+    )
   })
 
-  it('clears the stored token and falls back to guest if getMe fails', async () => {
+  it('clears the stored token and falls back to guest on 401', async () => {
     localStorage.setItem('access_token', 'expired-token')
-    jest.mocked(getMe).mockRejectedValue(new Error('Unauthorized'))
+    jest
+      .mocked(getMe)
+      .mockRejectedValue(
+        new ApiRequestError(401, { code: 'UNAUTHORIZED', message: 'Token expired' }),
+      )
 
     render(
       <AuthProvider>
@@ -85,6 +101,59 @@ describe('AuthProvider', () => {
       expect(screen.getByTestId('user-email')).toHaveTextContent('guest')
     })
     expect(localStorage.getItem('access_token')).toBeNull()
+    expect(screen.queryByTestId('session-error')).not.toBeInTheDocument()
+  })
+
+  it('keeps the token and recovers via retrySession on a transient failure', async () => {
+    localStorage.setItem('access_token', 'valid-token')
+    jest
+      .mocked(getMe)
+      .mockRejectedValueOnce(
+        new ApiRequestError(503, { code: 'UNKNOWN', message: 'Service Unavailable' }),
+      )
+      .mockResolvedValueOnce(mockUser)
+
+    render(
+      <AuthProvider>
+        <AuthConsumer />
+      </AuthProvider>,
+    )
+
+    await waitFor(() => {
+      expect(screen.getByTestId('session-error')).toBeInTheDocument()
+    })
+    expect(screen.getByTestId('user-email')).toHaveTextContent('guest')
+    expect(localStorage.getItem('access_token')).toBe('valid-token')
+
+    fireEvent.click(screen.getByRole('button', { name: 'retry' }))
+
+    await waitFor(() => {
+      expect(screen.getByTestId('user-email')).toHaveTextContent('user@example.com')
+    })
+    expect(screen.queryByTestId('session-error')).not.toBeInTheDocument()
+  })
+
+  it('ignores a stale 401 rejection after unmount', async () => {
+    localStorage.setItem('access_token', 'active-token')
+    let rejectPending!: (reason?: unknown) => void
+    jest.mocked(getMe).mockImplementation(
+      () =>
+        new Promise<AuthUser>((_resolve, reject) => {
+          rejectPending = reject
+        }),
+    )
+
+    const { unmount } = render(
+      <AuthProvider>
+        <AuthConsumer />
+      </AuthProvider>,
+    )
+
+    unmount()
+    rejectPending(new ApiRequestError(401, { code: 'UNAUTHORIZED', message: 'Expired' }))
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expect(localStorage.getItem('access_token')).toBe('active-token')
   })
 
   it('saves token and loads profile on login, then clears both on logout', async () => {
@@ -112,5 +181,31 @@ describe('AuthProvider', () => {
 
     expect(screen.getByTestId('user-email')).toHaveTextContent('guest')
     expect(localStorage.getItem('access_token')).toBeNull()
+  })
+
+  it('keeps the token when getMe fails with a transient error after login', async () => {
+    jest.mocked(loginRequest).mockResolvedValue({
+      access_token: 'fresh-token',
+      token_type: 'Bearer',
+      expires_in: 900,
+    })
+    jest
+      .mocked(getMe)
+      .mockRejectedValue(
+        new ApiRequestError(503, { code: 'UNKNOWN', message: 'Service Unavailable' }),
+      )
+
+    render(
+      <AuthProvider>
+        <AuthConsumer />
+      </AuthProvider>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'login' }))
+
+    await waitFor(() => {
+      expect(screen.getByTestId('session-error')).toBeInTheDocument()
+    })
+    expect(localStorage.getItem('access_token')).toBe('fresh-token')
   })
 })

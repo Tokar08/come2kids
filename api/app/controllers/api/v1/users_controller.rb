@@ -46,6 +46,7 @@ module Api
           only: [
             :id,
             :email,
+            :platform_role,
             :first_name,
             :last_name,
             :phone,

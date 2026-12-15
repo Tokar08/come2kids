@@ -13,7 +13,7 @@ import type {
 interface UserProfileResponse {
   id: number
   email: string
-  platform_role?: PlatformRole
+  platform_role: PlatformRole
   first_name?: string
   last_name?: string
   preferred_locale?: PreferredLocale
@@ -41,16 +41,22 @@ export async function resendConfirmation(email: string): Promise<MessageResponse
   })
 }
 
-export async function getMe(options?: { skipAuthRedirect?: boolean }): Promise<AuthUser> {
+export async function getMe(options?: {
+  skipAuthRedirect?: boolean
+  timeout?: number
+  signal?: AbortSignal
+}): Promise<AuthUser> {
   const profile = await apiRequest<UserProfileResponse>('/api/v1/users/me', {
     method: 'GET',
     skipAuthRedirect: options?.skipAuthRedirect,
+    timeout: options?.timeout,
+    signal: options?.signal,
   })
 
   return {
     id: profile.id,
     email: profile.email,
-    platform_role: profile.platform_role ?? 'user',
+    platform_role: profile.platform_role,
     first_name: profile.first_name,
     last_name: profile.last_name,
     preferred_locale: profile.preferred_locale,

@@ -3,7 +3,7 @@ import { AuthProvider, useAuth } from '@/context'
 import { AppRouter } from '@/routes'
 
 function AppContent() {
-  const { user, isLoading } = useAuth()
+  const { user, isLoading, sessionError, retrySession } = useAuth()
 
   if (isLoading) {
     return (
@@ -13,7 +13,26 @@ function AppContent() {
     )
   }
 
-  return <AppRouter user={user} />
+  return (
+    <>
+      {sessionError && (
+        <div
+          role="alert"
+          className="flex items-center justify-center gap-3 border-b border-cream-300 bg-cream-100 px-4 py-2 text-sm text-ink-600"
+        >
+          <span>{sessionError}</span>
+          <button
+            type="button"
+            onClick={retrySession}
+            className="font-semibold underline hover:opacity-80"
+          >
+            Спробувати ще раз
+          </button>
+        </div>
+      )}
+      <AppRouter user={user} />
+    </>
+  )
 }
 
 export default function App() {

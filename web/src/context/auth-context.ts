@@ -4,8 +4,10 @@ import type { AuthUser, LoginPayload } from '@/types'
 export interface AuthContextValue {
   user: AuthUser | null
   isLoading: boolean
+  sessionError: string | null
   login: (payload: LoginPayload) => Promise<AuthUser>
   logout: () => void
+  retrySession: () => void
 }
 
 export const AuthContext = createContext<AuthContextValue | undefined>(undefined)
