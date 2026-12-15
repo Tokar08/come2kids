@@ -104,7 +104,7 @@ describe('apiClient', () => {
     await expect(request).rejects.toMatchObject({ status: 500, code: 'UNKNOWN' })
   })
 
-  it('clears the token and redirects to login on 401', async () => {
+  it('delegates logout and redirect to auth-redirect on 401', async () => {
     localStorage.setItem('access_token', 'expired-token')
     reply = { status: 401, data: { code: 'UNAUTHORIZED', message: 'Token expired' } }
 
@@ -112,7 +112,7 @@ describe('apiClient', () => {
 
     await expect(request).rejects.toBeInstanceOf(ApiRequestError)
     await expect(request).rejects.toMatchObject({ status: 401 })
-    expect(localStorage.getItem('access_token')).toBeNull()
+    expect(localStorage.getItem('access_token')).toBe('expired-token')
     expect(jest.mocked(redirectToLogin)).toHaveBeenCalled()
   })
 
