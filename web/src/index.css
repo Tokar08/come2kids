@@ -1,1 +1,87 @@
 @import 'tailwindcss';
+
+@theme {
+  /* Palette: Cream */
+  --color-cream-50: #fcfaf7;
+  --color-cream-100: #f7f4ef;
+  --color-cream-200: #efe9e0;
+  --color-cream-300: #e4dccf;
+
+  /* Palette: Ink */
+  --color-ink-200: #d3ccc1;
+  --color-ink-400: #857d70;
+  --color-ink-600: #5c5445;
+  --color-ink-900: #150d00;
+
+  /* Palette: Violet (brand) */
+  --color-violet-100: #efe2fd;
+  --color-violet-500: #870cf4;
+  --color-violet-600: #7008cc;
+  --color-violet-700: #5a06a6;
+
+  /* Palette: Pink (accent) */
+  --color-pink-100: #fae6f9;
+  --color-pink-400: #e78ae4;
+  --color-pink-500: #d96fd6;
+  --color-pink-600: #c455c0;
+
+  /* Palette: Status */
+  --color-green-100: #e3f1e6;
+  --color-green-600: #2f7a4d;
+  --color-red-100: #fae3e1;
+  --color-red-600: #c23a3a;
+
+  /* Semantic tokens */
+  --color-surface: var(--color-cream-100);
+  --color-surface-raised: var(--color-cream-50);
+  --color-surface-subtle: var(--color-cream-200);
+  --color-surface-muted: var(--color-cream-300);
+  --color-brand: var(--color-violet-500);
+  --color-brand-hover: var(--color-violet-600);
+  --color-brand-pressed: var(--color-violet-700);
+  --color-brand-subtle: var(--color-violet-100);
+  --color-accent: var(--color-pink-400);
+  --color-accent-hover: var(--color-pink-500);
+  --color-accent-pressed: var(--color-pink-600);
+  --color-accent-subtle: var(--color-pink-100);
+  --color-on-brand: var(--color-cream-50);
+  --color-on-accent: var(--color-ink-900);
+  --color-success: var(--color-green-600);
+  --color-success-subtle: var(--color-green-100);
+  --color-danger: var(--color-red-600);
+  --color-danger-subtle: var(--color-red-100);
+
+  /* Typography */
+  --font-sans: 'Nunito', ui-sans-serif, system-ui, sans-serif;
+  --font-heading: 'Rubik', ui-sans-serif, system-ui, sans-serif;
+
+  /* Layout */
+  --container-content: 75rem;
+
+  /* Radii */
+  --radius-sm: 0.5rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.5rem;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-elevation-1: 0 2px 8px rgb(21 13 0 / 6%);
+  --shadow-elevation-2: 0 8px 24px rgb(21 13 0 / 10%);
+  --shadow-elevation-3: 0 16px 40px rgb(21 13 0 / 14%);
+  --shadow-focus-ring: 0 0 0 3px rgb(135 12 244 / 30%);
+}
+
+@layer base {
+  body {
+    background-color: var(--color-surface);
+    color: var(--color-ink-900);
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+  }
+}
