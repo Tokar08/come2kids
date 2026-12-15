@@ -116,6 +116,23 @@ describe('apiClient', () => {
     expect(jest.mocked(redirectToLogin)).toHaveBeenCalled()
   })
 
+  it('does not redirect on 401 when skipAuthRedirect is true', async () => {
+    reply = {
+      status: 401,
+      data: { code: 'INVALID_CREDENTIALS', message: 'Invalid email or password' },
+    }
+
+    const request = apiRequest('/api/v1/auth/login', {
+      method: 'POST',
+      data: { email: 'user@example.com', password: 'wrong' },
+      skipAuthRedirect: true,
+    })
+
+    await expect(request).rejects.toBeInstanceOf(ApiRequestError)
+    await expect(request).rejects.toMatchObject({ status: 401, code: 'INVALID_CREDENTIALS' })
+    expect(jest.mocked(redirectToLogin)).not.toHaveBeenCalled()
+  })
+
   it('returns undefined for a 204 response', async () => {
     reply = { status: 204, data: undefined }
 
