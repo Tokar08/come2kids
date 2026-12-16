@@ -22,7 +22,7 @@ RSpec.describe 'Users: own profile', type: :request do
         schema '$ref' => '#/components/schemas/user_profile'
 
         run_test! do
-          expect(json).to include('id' => user.id, 'email' => user.email, 'first_name' => 'Olena')
+          expect(json).to include('id' => user.id, 'email' => user.email, 'platform_role' => user.platform_role, 'first_name' => 'Olena')
         end
       end
 

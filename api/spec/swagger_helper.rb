@@ -84,7 +84,7 @@ RSpec.configure do |config|
               city: { type: :string, nullable: true },
               preferred_locale: { type: :string, enum: %w[uk en] }
             },
-            required: %w[id email first_name last_name preferred_locale]
+            required: %w[id email platform_role first_name last_name preferred_locale]
           },
           user_summary: user_summary,
           moderation_user: {
