@@ -36,6 +36,7 @@ apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   try {
     const token = localStorage.getItem('access_token')
     if (token) config.headers.set('Authorization', `Bearer ${token}`)
+    config.headers.set('Accept-Language', localStorage.getItem('locale') ?? 'uk')
     return config
   } catch (error) {
     return Promise.reject(error)

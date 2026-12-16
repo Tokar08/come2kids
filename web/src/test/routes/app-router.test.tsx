@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { AppRouter } from '@/routes'
 import type { AuthUser } from '@/types'
+import { AuthProvider } from '@/context'
 
 jest.mock('@/pages/home-page', () => ({
   HomePage: () => <div>Home Page</div>,
@@ -21,12 +22,13 @@ const moderatorUser: AuthUser = {
 
 function renderWithRouter(initialPath: string, user: AuthUser | null) {
   return render(
-    <MemoryRouter initialEntries={[initialPath]}>
-      <AppRouter user={user} />
-    </MemoryRouter>,
+    <AuthProvider>
+      <MemoryRouter initialEntries={[initialPath]}>
+        <AppRouter user={user} />
+      </MemoryRouter>
+    </AuthProvider>,
   )
 }
-
 describe('AppRouter', () => {
   it('allows guest to visit login page', () => {
     renderWithRouter('/login', null)
