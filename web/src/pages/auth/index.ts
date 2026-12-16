@@ -1,0 +1,7 @@
+export * from './login-page'
+export * from './register-page'
+export * from './check-email-page'
+export * from './confirm-email-page'
+export * from './forgot-password-page'
+export * from './reset-password-page'
+export * from './blocked-page'
