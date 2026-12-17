@@ -63,7 +63,7 @@ describe('Input', () => {
     const input = screen.getByLabelText('Email')
     expect(input.parentElement).toHaveClass('border-ink-900')
 
-    rerender(<Input label="Email" disabled />)
+    rerender(<Input label="Email" value="olena@gmail.com" onChange={() => {}} disabled />)
     expect(input).toBeDisabled()
     expect(screen.getByText('Email')).toHaveClass('text-ink-400')
     expect(input.parentElement).toHaveClass('bg-surface-muted', 'border-ink-200')
