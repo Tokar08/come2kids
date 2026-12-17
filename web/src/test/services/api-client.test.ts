@@ -70,6 +70,20 @@ describe('apiClient', () => {
     expect(seen[0].headers.has('Authorization')).toBe(false)
   })
 
+  it('sends the stored locale as an Accept-Language header', async () => {
+    localStorage.setItem('locale', 'en')
+
+    await apiRequest('/api/v1/tickets')
+
+    expect(seen[0].headers.get('Accept-Language')).toBe('en')
+  })
+
+  it('defaults Accept-Language to uk when no locale is stored', async () => {
+    await apiRequest('/api/v1/tickets')
+
+    expect(seen[0].headers.get('Accept-Language')).toBe('uk')
+  })
+
   it('applies the configured baseURL to relative paths', async () => {
     apiClient.defaults.baseURL = 'https://api.test'
 

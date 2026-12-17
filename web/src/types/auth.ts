@@ -1,4 +1,4 @@
-export type PlatformRole = 'user' | 'moderator'
+export type PlatformRole = 'user' | 'moderator' | 'organizer'
 export type PreferredLocale = 'uk' | 'en'
 
 export interface AuthUser {
