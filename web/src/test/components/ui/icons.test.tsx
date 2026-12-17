@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 
 import {
   AlertCircleIcon,
+  AlertTriangleIcon,
   CheckCircleIcon,
   ChevronDownIcon,
   EyeIcon,
@@ -21,6 +22,7 @@ describe('UI icons', () => {
     ['ChevronDownIcon', ChevronDownIcon],
     ['LogInIcon', LogInIcon],
     ['AlertCircleIcon', AlertCircleIcon],
+    ['AlertTriangleIcon', AlertTriangleIcon],
     ['CheckCircleIcon', CheckCircleIcon],
     ['InfoIcon', InfoIcon],
   ])('renders %s with aria-hidden and merges custom className', (name, Icon) => {
