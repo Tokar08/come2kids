@@ -30,19 +30,29 @@ function renderWithRouter(initialPath: string, user: AuthUser | null) {
   )
 }
 describe('AppRouter', () => {
-  it('allows guest to visit login page', () => {
-    renderWithRouter('/login', null)
-    expect(screen.getByText('Вхід')).toBeInTheDocument()
+  it('renders public pages for guests', () => {
+    renderWithRouter('/organizations', null)
+    expect(screen.getByRole('heading', { name: 'Організації' })).toBeInTheDocument()
   })
 
-  it('redirects guest from protected route to login', () => {
-    renderWithRouter('/profile', null)
-    expect(screen.getByText('Вхід')).toBeInTheDocument()
+  it('allows guest to visit auth pages', () => {
+    renderWithRouter('/login', null)
+    expect(screen.getByRole('heading', { name: 'Вхід' })).toBeInTheDocument()
+  })
+
+  it('redirects guest from protected account route to login', () => {
+    renderWithRouter('/account/profile', null)
+    expect(screen.getByRole('heading', { name: 'Вхід' })).toBeInTheDocument()
+  })
+
+  it('redirects guest from protected org route to login', () => {
+    renderWithRouter('/org/events', null)
+    expect(screen.getByRole('heading', { name: 'Вхід' })).toBeInTheDocument()
   })
 
   it('redirects guest from moderation route to login', () => {
     renderWithRouter('/moderation', null)
-    expect(screen.getByText('Вхід')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Вхід' })).toBeInTheDocument()
   })
 
   it('redirects authenticated user from guest route to home', () => {
@@ -50,19 +60,29 @@ describe('AppRouter', () => {
     expect(screen.getByText('Home Page')).toBeInTheDocument()
   })
 
-  it('allows authenticated user to visit protected route', () => {
-    renderWithRouter('/profile', regularUser)
-    expect(screen.getByText('Профіль')).toBeInTheDocument()
+  it('redirects /account to /account/profile for authenticated user', () => {
+    renderWithRouter('/account', regularUser)
+    expect(screen.getByRole('heading', { name: 'Профіль' })).toBeInTheDocument()
+  })
+
+  it('allows authenticated user to visit organization cabinet routes', () => {
+    renderWithRouter('/org/events/new', regularUser)
+    expect(screen.getByRole('heading', { name: 'Редактор події' })).toBeInTheDocument()
   })
 
   it('redirects regular user from moderation route to home', () => {
-    renderWithRouter('/moderation', regularUser)
+    renderWithRouter('/moderation/logs', regularUser)
     expect(screen.getByText('Home Page')).toBeInTheDocument()
   })
 
-  it('allows moderator to visit moderation route', () => {
+  it('redirects /moderation to /moderation/organizations for moderator', () => {
     renderWithRouter('/moderation', moderatorUser)
-    expect(screen.getByText('Панель модерації')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Модерація організацій' })).toBeInTheDocument()
+  })
+
+  it('allows moderator to visit moderation logs page', () => {
+    renderWithRouter('/moderation/logs', moderatorUser)
+    expect(screen.getByRole('heading', { name: 'Журнал дій' })).toBeInTheDocument()
   })
 
   it('shows 404 page for unknown routes', () => {
