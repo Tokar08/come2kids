@@ -16,6 +16,21 @@ describe('Input', () => {
     expect(input).toHaveValue('olena@gmail.com')
   })
 
+  it('updates filled border style when typing and clearing an uncontrolled input', async () => {
+    const user = userEvent.setup()
+
+    render(<Input label="Email" />)
+
+    const input = screen.getByLabelText('Email')
+    expect(input.parentElement).toHaveClass('border-ink-400')
+
+    await user.type(input, 'a')
+    expect(input.parentElement).toHaveClass('border-ink-900')
+
+    await user.clear(input)
+    expect(input.parentElement).toHaveClass('border-ink-400')
+  })
+
   it('shows error message with alert role and sets aria attributes', () => {
     render(
       <Input

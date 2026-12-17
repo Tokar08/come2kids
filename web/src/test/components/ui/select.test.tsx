@@ -37,7 +37,7 @@ describe('Select', () => {
       name: 'Оберіть мову',
     })
     expect(placeholderOption).toBeDisabled()
-    expect(screen.getByLabelText('Мова')).toHaveClass('text-ink-400')
+    expect(screen.getByLabelText('Мова')).toHaveClass('text-ink-600')
   })
 
   it('shows error message with alert role and sets aria attributes', () => {

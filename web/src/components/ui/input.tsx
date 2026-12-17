@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import type { ComponentPropsWithRef, ReactNode } from 'react'
 
 import { cn } from '@/utils'
@@ -22,6 +22,7 @@ export function Input({
   disabled,
   value,
   defaultValue,
+  onChange,
   className,
   containerClassName,
   'aria-describedby': ariaDescribedBy,
@@ -32,10 +33,12 @@ export function Input({
   const errorId = `${inputId}-error`
   const helperId = `${inputId}-helper`
 
-  const isFilled =
-    value !== undefined
-      ? String(value).length > 0
-      : defaultValue !== undefined && String(defaultValue).length > 0
+  const [uncontrolledValue, setUncontrolledValue] = useState(() =>
+    defaultValue !== undefined ? String(defaultValue) : '',
+  )
+  const isControlled = value !== undefined
+  const currentValue = isControlled ? String(value) : uncontrolledValue
+  const isFilled = currentValue.length > 0
 
   const describedBy =
     [ariaDescribedBy, error ? errorId : helperText ? helperId : undefined]
@@ -84,12 +87,18 @@ export function Input({
           disabled={disabled}
           value={value}
           defaultValue={defaultValue}
+          onChange={(event) => {
+            if (!isControlled) {
+              setUncontrolledValue(event.target.value)
+            }
+            onChange?.(event)
+          }}
           aria-invalid={Boolean(error) || undefined}
           aria-describedby={describedBy}
           className={cn(
             'min-w-0 flex-1 bg-transparent text-base leading-normal text-ink-900',
-            'placeholder:text-ink-400 focus:outline-none',
-            'disabled:cursor-not-allowed disabled:text-ink-400',
+            'placeholder:text-ink-600 focus:outline-none',
+            'disabled:cursor-not-allowed disabled:text-ink-400 disabled:placeholder:text-ink-400',
             className,
           )}
           {...props}

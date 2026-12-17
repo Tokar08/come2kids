@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import type { ComponentPropsWithRef } from 'react'
 
 import { cn } from '@/utils'
@@ -30,6 +30,7 @@ export function Select({
   disabled,
   value,
   defaultValue,
+  onChange,
   className,
   containerClassName,
   children,
@@ -41,12 +42,19 @@ export function Select({
   const errorId = `${selectId}-error`
   const helperId = `${selectId}-helper`
 
-  const isFilled =
-    value !== undefined
-      ? String(value).length > 0
-      : defaultValue !== undefined && String(defaultValue).length > 0
-
-  const isPlaceholderSelected = value === ''
+  const [uncontrolledValue, setUncontrolledValue] = useState(() => {
+    if (defaultValue !== undefined) {
+      return String(defaultValue)
+    }
+    if (placeholder !== undefined) {
+      return ''
+    }
+    return options?.[0]?.value ?? ''
+  })
+  const isControlled = value !== undefined
+  const currentValue = isControlled ? String(value) : uncontrolledValue
+  const isFilled = currentValue.length > 0
+  const isPlaceholderSelected = currentValue === ''
 
   const describedBy =
     [ariaDescribedBy, error ? errorId : helperText ? helperId : undefined]
@@ -70,12 +78,18 @@ export function Select({
           disabled={disabled}
           value={value}
           defaultValue={defaultValue}
+          onChange={(event) => {
+            if (!isControlled) {
+              setUncontrolledValue(event.target.value)
+            }
+            onChange?.(event)
+          }}
           aria-invalid={Boolean(error) || undefined}
           aria-describedby={describedBy}
           className={cn(
             'h-[50px] w-full cursor-pointer appearance-none rounded-full border-2 bg-surface-raised pl-5 pr-12 text-base leading-normal transition-colors',
             'focus:shadow-focus-ring focus:outline-none',
-            isPlaceholderSelected ? 'text-ink-400' : 'text-ink-900',
+            isPlaceholderSelected ? 'text-ink-600' : 'text-ink-900',
             disabled
               ? 'cursor-not-allowed border-ink-200 bg-surface-muted text-ink-400'
               : error
