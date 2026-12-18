@@ -98,4 +98,16 @@ describe('Select', () => {
     expect(screen.getByText('Мова')).toHaveClass('text-ink-400')
     expect(select).toHaveClass('bg-surface-muted', 'border-ink-200')
   })
+  it('applies filled styles in children mode without a placeholder', () => {
+    render(
+      <Select label="Місто">
+        <option value="kyiv">Київ</option>
+        <option value="lviv">Львів</option>
+      </Select>,
+    )
+
+    const select = screen.getByLabelText('Місто')
+    expect(select).toHaveClass('border-ink-900', 'text-ink-900')
+    expect(select).not.toHaveClass('border-ink-400', 'text-ink-600')
+  })
 })

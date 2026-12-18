@@ -53,8 +53,8 @@ export function Select({
   })
   const isControlled = value !== undefined
   const currentValue = isControlled ? String(value) : uncontrolledValue
-  const isFilled = currentValue.length > 0
-  const isPlaceholderSelected = currentValue === ''
+  const isFilled = placeholder === undefined || currentValue.length > 0
+  const isPlaceholderSelected = placeholder !== undefined && currentValue === ''
   const placeholderDefault = !isControlled && placeholder !== undefined ? '' : undefined
 
   const describedBy =
