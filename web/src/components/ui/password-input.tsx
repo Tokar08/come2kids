@@ -30,7 +30,6 @@ export function PasswordInput({
           type="button"
           disabled={disabled}
           aria-label={isVisible ? hidePasswordLabel : showPasswordLabel}
-          aria-pressed={isVisible}
           onClick={() => setIsVisible((prev) => !prev)}
           className={cn(
             'inline-flex cursor-pointer items-center justify-center rounded-full p-1 text-ink-900 transition-colors',

@@ -13,17 +13,15 @@ describe('PasswordInput', () => {
     const toggle = screen.getByRole('button', { name: 'Показати пароль' })
 
     expect(input).toHaveAttribute('type', 'password')
-    expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    expect(toggle).not.toHaveAttribute('aria-pressed')
 
     await user.click(toggle)
 
     expect(input).toHaveAttribute('type', 'text')
-    expect(screen.getByRole('button', { name: 'Сховати пароль' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
+    expect(screen.getByRole('button', { name: 'Сховати пароль' })).toBeInTheDocument()
+    expect(toggle).not.toHaveAttribute('aria-pressed')
 
-    await user.click(screen.getByRole('button', { name: 'Сховати пароль' }))
+    await user.click(toggle)
 
     expect(input).toHaveAttribute('type', 'password')
   })
