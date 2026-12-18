@@ -22,6 +22,22 @@ describe('Select', () => {
     expect(select).toHaveValue('en')
   })
 
+  it('selects the placeholder option by default in uncontrolled mode', () => {
+    render(
+      <Select
+        label="Мова"
+        placeholder="Оберіть мову"
+        options={[
+          { value: 'uk', label: 'Українська' },
+          { value: 'en', label: 'English' },
+        ]}
+      />,
+    )
+
+    const select = screen.getByLabelText('Мова')
+    expect(select).toHaveValue('')
+  })
+
   it('renders disabled placeholder option when placeholder is provided', () => {
     render(
       <Select

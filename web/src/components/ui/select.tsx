@@ -55,6 +55,7 @@ export function Select({
   const currentValue = isControlled ? String(value) : uncontrolledValue
   const isFilled = currentValue.length > 0
   const isPlaceholderSelected = currentValue === ''
+  const placeholderDefault = !isControlled && placeholder !== undefined ? '' : undefined
 
   const describedBy =
     [ariaDescribedBy, error ? errorId : helperText ? helperId : undefined]
@@ -77,7 +78,7 @@ export function Select({
           id={selectId}
           disabled={disabled}
           value={value}
-          defaultValue={defaultValue}
+          defaultValue={defaultValue ?? placeholderDefault}
           onChange={(event) => {
             if (!isControlled) {
               setUncontrolledValue(event.target.value)
