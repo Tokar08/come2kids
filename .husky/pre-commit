@@ -1,0 +1,9 @@
+if [ ! -d "web/node_modules" ]; then
+  exit 0
+fi
+
+if ! git diff --cached --name-only -- web/ | grep -q .; then
+  exit 0
+fi
+
+cd web && npx --no-install lint-staged

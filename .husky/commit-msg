@@ -1,0 +1,11 @@
+if [ ! -d "web/node_modules" ]; then
+  exit 0
+fi
+
+MSG_FILE="$1"
+case "$MSG_FILE" in
+  /*) ;;
+  *) MSG_FILE="$(pwd)/$MSG_FILE" ;;
+esac
+
+cd web && npx --no-install commitlint --edit "$MSG_FILE"
