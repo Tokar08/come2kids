@@ -5,6 +5,13 @@ import { cn } from '@/utils'
 export type ButtonVariant = 'accent' | 'brand' | 'outline' | 'ghost' | 'danger'
 export type ButtonSize = 'sm' | 'md'
 
+/**
+ * Props for the reusable `Button` component.
+ *
+ * Defaults to `type="button"` to prevent accidental form submissions.
+ * Form submit buttons (e.g. on login and registration forms) must pass
+ * `type="submit"` explicitly so pressing Enter submits the form.
+ */
 export interface ButtonProps extends ComponentPropsWithRef<'button'> {
   variant?: ButtonVariant
   size?: ButtonSize
