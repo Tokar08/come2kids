@@ -12,6 +12,15 @@ export interface InputProps extends ComponentPropsWithRef<'input'> {
   containerClassName?: string
 }
 
+/**
+ * Reusable text input with label, icons, helper text, and error states.
+ *
+ * In uncontrolled mode, the filled border styling is tracked via `onChange`, so
+ * programmatic value updates that do not fire a `change` event (such as
+ * `form.reset()` or mutating the input via a ref) will not update the border
+ * state. Use controlled mode (`value` + `onChange`) when programmatic resets
+ * are needed.
+ */
 export function Input({
   id,
   label,
