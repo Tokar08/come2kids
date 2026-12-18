@@ -11,6 +11,14 @@ export interface PasswordInputProps extends Omit<InputProps, 'type' | 'rightSlot
   hidePasswordLabel?: string
 }
 
+/**
+ * Password input with a visibility toggle button.
+ *
+ * Does not set `autoComplete` by default — callers should pass
+ * `autoComplete="current-password"` on login forms and
+ * `autoComplete="new-password"` on registration and password confirmation fields
+ * so password managers behave consistently.
+ */
 export function PasswordInput({
   leftIcon = <LockIcon />,
   disabled,
