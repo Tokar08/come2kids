@@ -9,6 +9,12 @@ export interface AuthCardProps extends Omit<ComponentPropsWithRef<'section'>, 't
   footer?: ReactNode
 }
 
+/**
+ * Container card for authentication pages.
+ *
+ * Always renders its `title` as an `<h1>`, so this component is meant for
+ * standalone pages where the card provides the page's main heading.
+ */
 export function AuthCard({
   title,
   subtitle,
