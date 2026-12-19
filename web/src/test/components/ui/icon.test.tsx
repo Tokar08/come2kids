@@ -28,11 +28,11 @@ describe('Icon', () => {
   })
 
   it.each([
-    ['primary', 'text-ink-900'],
-    ['muted', 'text-ink-400'],
-    ['brand', 'text-brand'],
-    ['accent', 'text-accent'],
-    ['on-primary', 'text-on-brand'],
+    ['primary', 'text-icon-primary'],
+    ['muted', 'text-icon-muted'],
+    ['brand', 'text-icon-brand'],
+    ['accent', 'text-icon-accent'],
+    ['on-primary', 'text-icon-on-primary'],
   ] as const)('applies tone %s as class %s', (tone, className) => {
     render(<Icon icon={Mail} tone={tone} data-testid="icon" />)
 
@@ -50,7 +50,7 @@ describe('Icon', () => {
   it('merges a custom className', () => {
     render(<Icon icon={Mail} tone="brand" className="mr-2" data-testid="icon" />)
 
-    expect(screen.getByTestId('icon')).toHaveClass('shrink-0', 'text-brand', 'mr-2')
+    expect(screen.getByTestId('icon')).toHaveClass('shrink-0', 'text-icon-brand', 'mr-2')
   })
 
   it('is hidden from assistive technology without a label', () => {
