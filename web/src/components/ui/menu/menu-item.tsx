@@ -29,7 +29,7 @@ interface MenuItemOwnProps<E extends ElementType> {
   disabled?: boolean
   /** Called on click, Enter or Space, before the menu closes. */
   onSelect?: (event: MouseEvent<HTMLElement>) => void
-  /** Runs after `onSelect` (also when disabled), before `Menu` closes. */
+  /** Runs after `onSelect`, before `Menu` closes. Not called when `disabled`. */
   onClick?: (event: MouseEvent<HTMLElement>) => void
   onFocus?: (event: FocusEvent<HTMLElement>) => void
   onBlur?: (event: FocusEvent<HTMLElement>) => void
@@ -109,8 +109,8 @@ export function MenuItem<E extends ElementType = 'button'>({
       event.preventDefault()
     } else {
       onSelect?.(event)
+      onClick?.(event)
     }
-    onClick?.(event)
     navigation?.onClick(event)
   }
 

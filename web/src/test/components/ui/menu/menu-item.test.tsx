@@ -91,8 +91,9 @@ describe('MenuItem', () => {
 
   it('disabled: aria-disabled, disabled colour, no onSelect, menu stays open', async () => {
     const onSelect = jest.fn()
+    const onClick = jest.fn()
     const user = openMenu(
-      <MenuItem disabled onSelect={onSelect}>
+      <MenuItem disabled onSelect={onSelect} onClick={onClick}>
         Archive
       </MenuItem>,
     )
@@ -105,7 +106,27 @@ describe('MenuItem', () => {
     await user.click(item)
 
     expect(onSelect).not.toHaveBeenCalled()
+    expect(onClick).not.toHaveBeenCalled()
     expect(screen.getByRole('menu')).toBeInTheDocument()
+  })
+
+  it('enabled: calls onSelect, then onClick, then closes the menu', async () => {
+    const calls: string[] = []
+    const user = openMenu(
+      <MenuItem
+        onSelect={() => calls.push('select')}
+        onClick={() => {
+          calls.push(screen.queryByRole('menu') ? 'click (menu open)' : 'click (menu closed)')
+        }}
+      >
+        Archive
+      </MenuItem>,
+    )
+
+    await user.click(screen.getByRole('menuitem', { name: 'Archive' }))
+
+    expect(calls).toEqual(['select', 'click (menu open)'])
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
   })
 
   it('renders as a Link with href when as={Link}', () => {
