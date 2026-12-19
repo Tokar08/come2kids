@@ -1,13 +1,42 @@
 import { extendTailwindMerge } from 'tailwind-merge'
 
-// These mirror the custom (non-default) @theme values in src/index.css.
+// Figma text styles, defined as `@utility typo-*` in src/index.css (design tokens, task 1.1).
+const TYPO_STYLES = [
+  'display-xl',
+  'display-l',
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'button-l',
+  'button-m',
+  'button-s',
+  'body-l',
+  'body-m',
+  'body-s',
+  'label-l',
+  'label-m',
+  'label-s',
+  'caption',
+  'overline',
+]
+
+// These mirror the custom (non-default) @theme values and utilities in src/index.css.
 // Update both together, or tailwind-merge will not dedupe the new tokens.
-const twMerge = extendTailwindMerge({
+const twMerge = extendTailwindMerge<'typo'>({
   extend: {
     theme: {
       shadow: ['elevation-1', 'elevation-2', 'elevation-3', 'focus-ring'],
-      font: ['heading'],
+      font: ['heading', 'logo'],
       container: ['content'],
+    },
+    classGroups: {
+      typo: [{ typo: TYPO_STYLES }],
+    },
+    conflictingClassGroups: {
+      // A text style sets family, size, weight, line height and tracking at once,
+      // so it replaces any of those set earlier.
+      typo: ['font-family', 'font-size', 'font-weight', 'leading', 'tracking'],
     },
   },
 })

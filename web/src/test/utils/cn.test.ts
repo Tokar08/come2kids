@@ -33,6 +33,24 @@ describe('cn', () => {
     expect(cn('font-sans', 'font-heading')).toBe('font-heading')
   })
 
+  it('dedupes the custom logo font', () => {
+    expect(cn('font-heading', 'font-logo')).toBe('font-logo')
+  })
+
+  it('keeps the last text style', () => {
+    expect(cn('typo-h1', 'typo-body-m')).toBe('typo-body-m')
+  })
+
+  it('lets a text style replace earlier font classes', () => {
+    expect(cn('font-sans text-lg font-bold leading-none', 'typo-label-m')).toBe('typo-label-m')
+  })
+
+  it('keeps text colour next to a text style', () => {
+    expect(cn('typo-body-s text-text-secondary', 'typo-body-m')).toBe(
+      'text-text-secondary typo-body-m',
+    )
+  })
+
   it('keeps shadows on different variants', () => {
     expect(cn('shadow-elevation-2', 'focus-visible:shadow-focus-ring')).toBe(
       'shadow-elevation-2 focus-visible:shadow-focus-ring',
