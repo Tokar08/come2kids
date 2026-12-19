@@ -11,7 +11,6 @@ export const headerStrings = {
     { label: 'Організації', href: '/organizations' },
     { label: 'Q&A', href: '/faq' },
   ],
-  searchPlaceholder: 'Пошук подій',
   loginLabel: 'Увійти',
   loginHref: '/login',
   registerLabel: 'Реєстрація',
@@ -25,6 +24,9 @@ export const headerStrings = {
   ticketsHref: '/tickets',
   logoutLabel: 'Вийти',
 }
+
+export const catalogSearchPlaceholder = 'Знайти подію за назвою…'
+export const searchButtonLabel = 'Знайти'
 
 export const footerStrings = {
   brandDescription:

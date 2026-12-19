@@ -40,6 +40,14 @@ describe('PublicLayout', () => {
     expect(screen.getByRole('contentinfo')).toBeInTheDocument()
   })
 
+  it('renders no searchbox in the header', () => {
+    renderLayout()
+
+    const header = within(screen.getByRole('banner'))
+    expect(header.queryByRole('searchbox')).not.toBeInTheDocument()
+    expect(header.queryByRole('search')).not.toBeInTheDocument()
+  })
+
   it('constrains the main area to the content width', () => {
     renderLayout()
 

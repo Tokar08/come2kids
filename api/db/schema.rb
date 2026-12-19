@@ -360,7 +360,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_085347) do
     t.index ["invoice_id"], name: "index_payments_on_invoice_id", unique: true
     t.index ["order_id"], name: "index_payments_on_order_id"
     t.check_constraint "amount >= 0", name: "chk_payments_amount_non_negative"
-    t.check_constraint "status::text = ANY (ARRAY['created'::character varying::text, 'processing'::character varying::text, 'success'::character varying::text, 'failure'::character varying::text, 'expired'::character varying::text])", name: "chk_payments_status"
+    t.check_constraint "status::text = ANY (ARRAY['created'::character varying, 'processing'::character varying, 'success'::character varying, 'failure'::character varying, 'expired'::character varying]::text[])", name: "chk_payments_status"
   end
 
   create_table "questions", force: :cascade do |t|

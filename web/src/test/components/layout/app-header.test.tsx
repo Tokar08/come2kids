@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { AppHeader } from '@/components'
 import { useAuth } from '@/context'
@@ -18,7 +18,6 @@ const headerProps = {
     { label: 'Організації', href: '/organizations' },
     { label: 'Q&A', href: '/faq' },
   ],
-  searchPlaceholder: 'Пошук подій',
   loginLabel: 'Увійти',
   loginHref: '/login',
   registerLabel: 'Реєстрація',
@@ -128,20 +127,12 @@ describe('AppHeader', () => {
     expect(inactive.querySelector('span')).toBeNull()
   })
 
-  it('renders the search bar and submits the query', () => {
+  it('header renders no searchbox', () => {
     mockAuth(null)
-    const onSearchSubmit = jest.fn()
-    render(
-      <MemoryRouter>
-        <AppHeader {...headerProps} onSearchSubmit={onSearchSubmit} />
-      </MemoryRouter>,
-    )
+    renderHeader()
 
-    const input = screen.getByRole('searchbox', { name: 'Пошук подій' })
-    fireEvent.change(input, { target: { value: 'театр' } })
-    fireEvent.submit(screen.getByRole('search'))
-
-    expect(onSearchSubmit).toHaveBeenCalledWith('театр')
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
+    expect(screen.queryByRole('search')).not.toBeInTheDocument()
   })
 
   it('keeps the header geometry', () => {
