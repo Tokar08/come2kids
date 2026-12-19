@@ -2,8 +2,8 @@ import type { ComponentPropsWithRef, ReactNode } from 'react'
 
 import { cn } from '@/utils'
 
-export type ButtonVariant = 'accent' | 'brand' | 'outline' | 'ghost' | 'danger'
-export type ButtonSize = 'sm' | 'md'
+export type ButtonVariant = 'primary' | 'brand' | 'secondary' | 'ghost' | 'danger'
+export type ButtonSize = 'l' | 'm'
 
 /**
  * Props for the reusable `Button` component.
@@ -17,33 +17,44 @@ export interface ButtonProps extends ComponentPropsWithRef<'button'> {
   size?: ButtonSize
   fullWidth?: boolean
   isLoading?: boolean
-  leftIcon?: ReactNode
+  /** Icon rendered before the label. Replaced by a spinner while `isLoading`. */
+  leadingIcon?: ReactNode
+  /** Icon rendered after the label. */
+  trailingIcon?: ReactNode
 }
 
+// Hover/pressed styles use `enabled:` so they never apply to a disabled button.
+// TEMPORARY: replace with Figma semantic tokens from task 1.1
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  accent:
-    'bg-accent text-on-accent hover:bg-accent-hover active:bg-accent-pressed disabled:bg-surface-muted disabled:text-ink-400',
+  primary:
+    'bg-accent text-ink-900 enabled:hover:bg-accent-hover enabled:active:bg-accent-pressed disabled:bg-surface-muted disabled:text-ink-200',
   brand:
-    'bg-brand text-on-brand hover:bg-brand-hover active:bg-brand-pressed disabled:bg-surface-muted disabled:text-ink-400',
-  outline:
-    'border border-accent bg-surface-raised text-ink-900 hover:bg-accent-subtle active:bg-accent-subtle disabled:border-ink-400 disabled:bg-transparent disabled:text-ink-400',
+    'bg-brand text-on-brand enabled:hover:bg-brand-hover enabled:active:bg-brand-pressed disabled:bg-surface-muted disabled:text-ink-200',
+  secondary:
+    'border-2 border-accent bg-transparent text-ink-900 enabled:hover:bg-accent-subtle enabled:active:bg-accent-subtle disabled:border-ink-400 disabled:text-ink-200',
   ghost:
-    'bg-transparent text-brand hover:bg-surface-subtle active:bg-accent-subtle disabled:bg-transparent disabled:text-ink-400',
+    'bg-transparent text-brand enabled:hover:bg-surface-subtle enabled:hover:text-brand-pressed enabled:active:bg-accent-subtle enabled:active:text-brand-pressed disabled:text-ink-200',
   danger:
-    'border border-danger bg-surface-raised text-danger hover:bg-danger hover:text-on-brand active:bg-danger active:text-on-brand disabled:border-ink-400 disabled:bg-transparent disabled:text-ink-400',
+    'border-2 border-danger bg-transparent text-danger enabled:hover:bg-danger-subtle enabled:active:bg-danger enabled:active:text-on-brand disabled:border-ink-400 disabled:text-ink-200',
 }
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: 'h-9 px-4 text-sm',
-  md: 'h-11 px-6 text-base',
+  l: 'h-12.5 px-6 text-lg',
+  m: 'h-10 px-5 text-base',
+}
+
+const ICON_SLOT_SIZE_CLASSES: Record<ButtonSize, string> = {
+  l: 'size-5.5',
+  m: 'size-4.5',
 }
 
 export function Button({
-  variant = 'accent',
-  size = 'md',
+  variant = 'primary',
+  size = 'l',
   fullWidth = false,
   isLoading = false,
-  leftIcon,
+  leadingIcon,
+  trailingIcon,
   disabled,
   type = 'button',
   className,
@@ -51,6 +62,10 @@ export function Button({
   ...props
 }: ButtonProps) {
   const isDisabled = disabled || isLoading
+  const iconSlotClasses = cn(
+    'inline-flex shrink-0 items-center justify-center [&>svg]:size-full',
+    ICON_SLOT_SIZE_CLASSES[size],
+  )
 
   return (
     <button
@@ -58,7 +73,8 @@ export function Button({
       disabled={isDisabled}
       aria-busy={isLoading || undefined}
       className={cn(
-        'inline-flex cursor-pointer items-center justify-center gap-2 rounded-full font-semibold transition-colors',
+        'inline-flex cursor-pointer items-center justify-center gap-2 rounded-full font-heading leading-none font-medium',
+        'transition-colors duration-150 ease-out',
         'focus-visible:shadow-focus-ring focus-visible:outline-none',
         'disabled:cursor-not-allowed',
         VARIANT_CLASSES[variant],
@@ -69,18 +85,22 @@ export function Button({
       {...props}
     >
       {isLoading ? (
-        <span
-          aria-hidden="true"
-          className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
-        />
+        <span aria-hidden="true" data-slot="spinner" className={iconSlotClasses}>
+          <span className="size-full animate-spin rounded-full border-2 border-current border-t-transparent" />
+        </span>
       ) : (
-        leftIcon && (
-          <span aria-hidden="true" className="inline-flex shrink-0 items-center">
-            {leftIcon}
+        leadingIcon && (
+          <span aria-hidden="true" data-slot="leading-icon" className={iconSlotClasses}>
+            {leadingIcon}
           </span>
         )
       )}
       <span>{children}</span>
+      {trailingIcon && (
+        <span aria-hidden="true" data-slot="trailing-icon" className={iconSlotClasses}>
+          {trailingIcon}
+        </span>
+      )}
     </button>
   )
 }
