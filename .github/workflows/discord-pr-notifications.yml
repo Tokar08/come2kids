@@ -1,0 +1,92 @@
+
+name: Discord PR Notifications
+
+on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - edited
+      - reopened
+
+  issue_comment:
+    types:
+      - created
+
+  pull_request_review_comment:
+    types:
+      - created
+
+  pull_request_review:
+    types:
+      - submitted
+
+permissions: {}
+
+jobs:
+  notify:
+    name: Notify Discord
+    runs-on: ubuntu-latest
+
+    # Ignore comments on regular issues.
+    if: >-
+      github.event_name != 'issue_comment' ||
+      github.event.issue.pull_request
+
+    steps:
+      - name: Send Discord notification
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          EVENT_NAME: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          ACTOR: ${{ github.actor }}
+          PR_TITLE: ${{ github.event.pull_request.title || github.event.issue.title }}
+          PR_URL: ${{ github.event.pull_request.html_url || github.event.issue.html_url }}
+          COMMENT: ${{ github.event.comment.body || github.event.review.body }}
+        run: |
+          case "$EVENT_NAME:$ACTION" in
+            pull_request:opened)
+              EVENT="🆕 Pull Request created"
+              ;;
+            pull_request:synchronize)
+              EVENT="🔄 Pull Request updated"
+              ;;
+            pull_request:edited)
+              EVENT="✏️ Pull Request edited"
+              ;;
+            pull_request:reopened)
+              EVENT="♻️ Pull Request reopened"
+              ;;
+            issue_comment:created)
+              EVENT="💬 New comment"
+              ;;
+            pull_request_review_comment:created)
+              EVENT="📝 New code review comment"
+              ;;
+            pull_request_review:submitted)
+              EVENT="👀 New Pull Request review"
+              ;;
+            *)
+              EVENT="📌 Pull Request activity"
+              ;;
+          esac
+
+          MESSAGE="**${EVENT}**
+          **Repository:** ${GITHUB_REPOSITORY}
+          **Author:** ${ACTOR}
+          **Title:** ${PR_TITLE}
+          **Link:** ${PR_URL}"
+
+          if [ -n "$COMMENT" ]; then
+            SHORT_COMMENT=$(printf '%s' "$COMMENT" | head -c 300)
+            MESSAGE="${MESSAGE}
+          **Comment:** ${SHORT_COMMENT}"
+          fi
+
+          jq -n \
+            --arg content "$MESSAGE" \
+            '{content: $content}' |
+          curl --fail --silent --show-error \
+            -H "Content-Type: application/json" \
+            -d @- \
+            "$DISCORD_WEBHOOK_URL"
