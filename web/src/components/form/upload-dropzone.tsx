@@ -49,6 +49,8 @@ export function UploadDropzone({
   const { t } = useTranslation(['common', 'validation'])
   const generatedId = useId()
   const inputId = id ?? generatedId
+  const labelId = `${inputId}-label`
+  const dropTextId = `${inputId}-drop-text`
   const errorId = `${inputId}-error`
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -136,6 +138,7 @@ export function UploadDropzone({
     <div className={cn('flex flex-col gap-2', className)}>
       {label && (
         <label
+          id={labelId}
           htmlFor={inputId}
           className={cn('text-sm font-medium text-ink-900', disabled && 'text-ink-400')}
         >
@@ -143,10 +146,23 @@ export function UploadDropzone({
         </label>
       )}
 
+      <input
+        ref={inputRef}
+        id={inputId}
+        type="file"
+        tabIndex={-1}
+        accept={acceptedTypes.join(',')}
+        multiple={multiple}
+        disabled={disabled}
+        onChange={handleInputChange}
+        className="sr-only"
+      />
+
       <div
         role="button"
         tabIndex={disabled ? -1 : 0}
         aria-disabled={disabled || undefined}
+        aria-labelledby={label ? `${labelId} ${dropTextId}` : dropTextId}
         aria-describedby={displayedError ? errorId : undefined}
         onClick={() => !disabled && inputRef.current?.click()}
         onKeyDown={(event) => {
@@ -170,21 +186,12 @@ export function UploadDropzone({
                 : 'cursor-pointer border-accent bg-surface-raised hover:border-brand hover:bg-brand-subtle',
         )}
       >
-        <input
-          ref={inputRef}
-          id={inputId}
-          type="file"
-          tabIndex={-1}
-          accept={acceptedTypes.join(',')}
-          multiple={multiple}
-          disabled={disabled}
-          onChange={handleInputChange}
-          className="sr-only"
-        />
-
         <UploadIcon className={cn(disabled ? 'text-ink-400' : 'text-brand')} />
 
-        <p className={cn('text-base font-medium', disabled ? 'text-ink-400' : 'text-ink-900')}>
+        <p
+          id={dropTextId}
+          className={cn('text-base font-medium', disabled ? 'text-ink-400' : 'text-ink-900')}
+        >
           {t('form.uploadDropHere')}
         </p>
 

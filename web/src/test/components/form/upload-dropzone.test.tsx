@@ -19,7 +19,7 @@ describe('UploadDropzone', () => {
     const handleChange = jest.fn()
     render(<UploadDropzone label="Галерея" files={[]} onFilesChange={handleChange} />)
 
-    const input = screen.getByLabelText('Галерея') as HTMLInputElement
+    const input = screen.getByLabelText('Галерея', { selector: 'input' }) as HTMLInputElement
     const photo = createFile('cover.webp', 'image/webp', 1024 * 1024)
 
     fireEvent.change(input, { target: { files: [photo] } })
@@ -32,7 +32,7 @@ describe('UploadDropzone', () => {
     const handleChange = jest.fn()
     render(<UploadDropzone label="Галерея" files={[]} onFilesChange={handleChange} />)
 
-    const input = screen.getByLabelText('Галерея') as HTMLInputElement
+    const input = screen.getByLabelText('Галерея', { selector: 'input' }) as HTMLInputElement
     const pdf = createFile('doc.pdf', 'application/pdf', 1000)
 
     fireEvent.change(input, { target: { files: [pdf] } })
@@ -47,7 +47,7 @@ describe('UploadDropzone', () => {
     const handleChange = jest.fn()
     render(<UploadDropzone label="Галерея" files={[]} maxSizeMb={5} onFilesChange={handleChange} />)
 
-    const input = screen.getByLabelText('Галерея') as HTMLInputElement
+    const input = screen.getByLabelText('Галерея', { selector: 'input' }) as HTMLInputElement
     const bigFile = createFile('huge.jpg', 'image/jpeg', 6 * 1024 * 1024)
 
     fireEvent.change(input, { target: { files: [bigFile] } })
@@ -68,7 +68,7 @@ describe('UploadDropzone', () => {
       />,
     )
 
-    const input = screen.getByLabelText('Галерея') as HTMLInputElement
+    const input = screen.getByLabelText('Галерея', { selector: 'input' }) as HTMLInputElement
     const extra = createFile('two.png', 'image/png', 1024)
 
     fireEvent.change(input, { target: { files: [extra] } })
@@ -82,8 +82,19 @@ describe('UploadDropzone', () => {
   it('removes the hidden file input from sequential keyboard navigation', () => {
     render(<UploadDropzone label="Галерея" files={[]} onFilesChange={() => {}} />)
 
-    const input = screen.getByLabelText('Галерея')
+    const input = screen.getByLabelText('Галерея', { selector: 'input' })
     expect(input).toHaveAttribute('tabindex', '-1')
+  })
+
+  it('labels the dropzone button and keeps the file input outside role="button"', () => {
+    render(<UploadDropzone label="Галерея" files={[]} onFilesChange={() => {}} />)
+
+    const input = screen.getByLabelText('Галерея', { selector: 'input' })
+    const dropzone = screen.getByRole('button', {
+      name: /Галерея.*Перетягніть файли сюди або натисніть для вибору/,
+    })
+
+    expect(dropzone).not.toContainElement(input)
   })
 
   it('matches the default hint to custom acceptedTypes', () => {
@@ -103,7 +114,7 @@ describe('UploadDropzone', () => {
   it('re-translates the validation error when locale changes', async () => {
     render(<UploadDropzone label="Галерея" files={[]} onFilesChange={() => {}} />)
 
-    const input = screen.getByLabelText('Галерея') as HTMLInputElement
+    const input = screen.getByLabelText('Галерея', { selector: 'input' }) as HTMLInputElement
     const pdf = createFile('doc.pdf', 'application/pdf', 1000)
 
     fireEvent.change(input, { target: { files: [pdf] } })

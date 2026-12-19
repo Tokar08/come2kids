@@ -9,24 +9,34 @@ import { cn } from '@/utils'
 const LOCALES: readonly PreferredLocale[] = ['uk', 'en']
 
 export interface LocaleTabsProps {
+  /** Base id used to generate predictable tab ids (`${id}-tab-${locale}`) for `aria-labelledby` on tabpanels. */
+  id?: string
   value: PreferredLocale
   onChange: (locale: PreferredLocale) => void
   errors?: Partial<Record<PreferredLocale, boolean>>
   disabled?: boolean
   label?: string
+  /**
+   * Returns the `id` of the `role="tabpanel"` controlled by each locale tab (wired to `aria-controls`).
+   * Consumers should render a `role="tabpanel"` with that `id` and `aria-labelledby={`${id}-tab-${locale}`}`.
+   */
+  getPanelId?: (locale: PreferredLocale) => string
   className?: string
 }
 
 export function LocaleTabs({
+  id,
   value,
   onChange,
   errors,
   disabled = false,
   label,
+  getPanelId,
   className,
 }: LocaleTabsProps) {
   const { t } = useTranslation()
-  const tablistId = useId()
+  const generatedId = useId()
+  const baseId = id ?? generatedId
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([])
 
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
@@ -64,17 +74,19 @@ export function LocaleTabs({
         {LOCALES.map((locale, index) => {
           const isSelected = locale === value
           const hasError = Boolean(errors?.[locale])
-          const errorId = `${tablistId}-${locale}-error`
+          const errorId = `${baseId}-${locale}-error`
 
           return (
             <button
               key={locale}
+              id={`${baseId}-tab-${locale}`}
               ref={(node) => {
                 tabRefs.current[index] = node
               }}
               type="button"
               role="tab"
               aria-selected={isSelected}
+              aria-controls={getPanelId?.(locale)}
               aria-describedby={hasError ? errorId : undefined}
               tabIndex={isSelected ? 0 : -1}
               disabled={disabled}
@@ -103,7 +115,7 @@ export function LocaleTabs({
       </div>
 
       {LOCALES.filter((locale) => errors?.[locale]).map((locale) => (
-        <span key={locale} id={`${tablistId}-${locale}-error`} className="sr-only">
+        <span key={locale} id={`${baseId}-${locale}-error`} className="sr-only">
           {t('form.localeTabError')}
         </span>
       ))}
