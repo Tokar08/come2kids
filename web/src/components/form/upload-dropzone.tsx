@@ -10,8 +10,10 @@ import {
   DEFAULT_ACCEPTED_IMAGE_TYPES,
   DEFAULT_MAX_FILES,
   DEFAULT_MAX_FILE_SIZE_MB,
+  formatMimeLabels,
   validateUploadFiles,
 } from './upload-validation'
+import type { UploadValidationError } from './upload-validation'
 
 export interface UploadDropzoneProps {
   id?: string
@@ -51,9 +53,20 @@ export function UploadDropzone({
   const inputRef = useRef<HTMLInputElement>(null)
 
   const [isDragging, setIsDragging] = useState(false)
-  const [internalError, setInternalError] = useState<string | null>(null)
+  const [internalError, setInternalError] = useState<UploadValidationError | null>(null)
 
-  const displayedError = error ?? internalError ?? undefined
+  function formatValidationError(err: UploadValidationError | null): string | undefined {
+    if (!err) return undefined
+    if (err.code === 'fileType') {
+      return t('fileType', { ns: 'validation', formats: err.formats })
+    }
+    if (err.code === 'fileSize') {
+      return t('fileSize', { ns: 'validation', maxMb: err.maxMb })
+    }
+    return t('maxFiles', { ns: 'validation', max: err.max })
+  }
+
+  const displayedError = error ?? formatValidationError(internalError)
   const effectiveMaxFiles = multiple ? maxFiles : 1
 
   function processFiles(fileList: FileList | null) {
@@ -68,17 +81,8 @@ export function UploadDropzone({
       maxFiles: effectiveMaxFiles,
     })
 
-    let errorMessage: string | null = null
-    if (validationError?.code === 'fileType') {
-      errorMessage = t('fileType', { ns: 'validation', formats: validationError.formats })
-    } else if (validationError?.code === 'fileSize') {
-      errorMessage = t('fileSize', { ns: 'validation', maxMb: validationError.maxMb })
-    } else if (validationError?.code === 'maxFiles') {
-      errorMessage = t('maxFiles', { ns: 'validation', max: validationError.max })
-    }
-
-    setInternalError(errorMessage)
-    onValidationError?.(errorMessage)
+    setInternalError(validationError)
+    onValidationError?.(formatValidationError(validationError) ?? null)
 
     if (validFiles.length > 0) {
       onFilesChange(multiple ? [...files, ...validFiles] : [validFiles[0]])
@@ -116,6 +120,17 @@ export function UploadDropzone({
     onValidationError?.(null)
     onFilesChange(files.filter((_, index) => index !== indexToRemove))
   }
+
+  const isDefaultAcceptedTypes =
+    acceptedTypes.length === DEFAULT_ACCEPTED_IMAGE_TYPES.length &&
+    DEFAULT_ACCEPTED_IMAGE_TYPES.every((type) => acceptedTypes.includes(type))
+
+  const defaultHint = isDefaultAcceptedTypes
+    ? t('form.uploadHint', { maxMb: maxSizeMb })
+    : t('form.uploadHintWithFormats', {
+        formats: formatMimeLabels(acceptedTypes),
+        maxMb: maxSizeMb,
+      })
 
   return (
     <div className={cn('flex flex-col gap-2', className)}>
@@ -159,6 +174,7 @@ export function UploadDropzone({
           ref={inputRef}
           id={inputId}
           type="file"
+          tabIndex={-1}
           accept={acceptedTypes.join(',')}
           multiple={multiple}
           disabled={disabled}
@@ -172,9 +188,7 @@ export function UploadDropzone({
           {t('form.uploadDropHere')}
         </p>
 
-        <p className="text-xs text-ink-600">
-          {helperText ?? t('form.uploadHint', { maxMb: maxSizeMb })}
-        </p>
+        <p className="text-xs text-ink-600">{helperText ?? defaultHint}</p>
       </div>
 
       {displayedError && (
