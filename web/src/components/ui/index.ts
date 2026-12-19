@@ -1,4 +1,5 @@
 export * from './button'
+export * from './icon'
 export * from './icons'
 export * from './input'
 export * from './password-input'
