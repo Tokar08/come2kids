@@ -10,7 +10,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "prepare": "cd .. && [ -e .git ] && husky .husky || true",
+    "prepare": "node -e \"const fs = require('node:fs'); if (fs.existsSync('../.git') && fs.existsSync('node_modules/husky/bin.js')) { process.chdir('..'); require('node:child_process').spawnSync(process.execPath, ['web/node_modules/husky/bin.js', '.husky'], { stdio: 'inherit' }); }\"",
     "lint": "eslint .",
     "lint:css": "stylelint \"src/**/*.css\"",
     "lint:css:fix": "stylelint \"src/**/*.css\" --fix",
