@@ -24,6 +24,15 @@ const TYPO_STYLES = [
 // These mirror the custom (non-default) @theme values and utilities in src/index.css.
 // Update both together, or tailwind-merge will not dedupe the new tokens.
 const twMerge = extendTailwindMerge<'typo'>({
+  override: {
+    conflictingClassGroups: {
+      // In Tailwind v4 an explicit `leading-*` beats the line height of `text-*` whatever
+      // the order, so a plain `text-sm` must not drop it (e.g. `text-base leading-normal`
+      // + className `text-sm`). `text-sm/6` still replaces `leading-*` through the
+      // default conflictingClassGroupModifiers.
+      'font-size': [],
+    },
+  },
   extend: {
     theme: {
       shadow: ['elevation-1', 'elevation-2', 'elevation-3', 'focus-ring'],

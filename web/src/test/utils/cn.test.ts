@@ -33,6 +33,14 @@ describe('cn', () => {
     expect(cn('font-sans', 'font-heading')).toBe('font-heading')
   })
 
+  it('keeps an explicit line height when only the font size is overridden', () => {
+    expect(cn('text-base leading-normal', 'text-sm')).toBe('leading-normal text-sm')
+  })
+
+  it('lets a font size with a line-height modifier replace an earlier line height', () => {
+    expect(cn('leading-normal', 'text-sm/6')).toBe('text-sm/6')
+  })
+
   it('dedupes the custom logo font', () => {
     expect(cn('font-heading', 'font-logo')).toBe('font-logo')
   })
