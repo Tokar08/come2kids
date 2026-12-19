@@ -48,12 +48,12 @@ export function QuantityStepper({
 
   function handleDecrease() {
     if (isDecreaseDisabled) return
-    onChange(Math.max(min, value - step))
+    onChange(Math.min(max, Math.max(min, value - step)))
   }
 
   function handleIncrease() {
     if (isIncreaseDisabled) return
-    onChange(Math.min(max, value + step))
+    onChange(Math.min(max, Math.max(min, value + step)))
   }
 
   return (
@@ -64,7 +64,8 @@ export function QuantityStepper({
     >
       <button
         type="button"
-        disabled={isDecreaseDisabled}
+        disabled={disabled}
+        aria-disabled={isDecreaseDisabled}
         aria-label={decreaseLabel ?? t('form.decreaseQuantity')}
         onClick={handleDecrease}
         className={cn(BUTTON_BASE_CLASS, getButtonClasses(isDecreaseDisabled))}
@@ -84,7 +85,8 @@ export function QuantityStepper({
 
       <button
         type="button"
-        disabled={isIncreaseDisabled}
+        disabled={disabled}
+        aria-disabled={isIncreaseDisabled}
         aria-label={increaseLabel ?? t('form.increaseQuantity')}
         onClick={handleIncrease}
         className={cn(BUTTON_BASE_CLASS, getButtonClasses(isIncreaseDisabled))}

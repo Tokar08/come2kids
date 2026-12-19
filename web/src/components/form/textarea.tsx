@@ -168,7 +168,6 @@ export function Textarea({
 
           {shouldShowCount && (
             <span
-              aria-live="polite"
               className={cn(
                 'shrink-0 text-xs tabular-nums',
                 disabled ? 'text-ink-400' : error || isOverLimit ? 'text-danger' : 'text-ink-600',

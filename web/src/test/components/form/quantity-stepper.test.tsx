@@ -15,16 +15,48 @@ describe('QuantityStepper', () => {
     expect(handleChange).toHaveBeenCalledWith(1)
   })
 
-  it('disables minus button at min and plus button at max', () => {
-    const { rerender } = render(<QuantityStepper value={1} min={1} max={10} onChange={() => {}} />)
+  it('uses aria-disabled at min and max bounds so focus is preserved', () => {
+    const handleChange = jest.fn()
+    const { rerender } = render(
+      <QuantityStepper value={1} min={1} max={10} onChange={handleChange} />,
+    )
 
-    expect(screen.getByRole('button', { name: 'Зменшити кількість' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Збільшити кількість' })).not.toBeDisabled()
+    const decrease = screen.getByRole('button', { name: 'Зменшити кількість' })
+    const increase = screen.getByRole('button', { name: 'Збільшити кількість' })
 
-    rerender(<QuantityStepper value={10} min={1} max={10} onChange={() => {}} />)
+    decrease.focus()
+    expect(decrease).not.toBeDisabled()
+    expect(decrease).toHaveAttribute('aria-disabled', 'true')
+    expect(increase).toHaveAttribute('aria-disabled', 'false')
+    expect(decrease).toHaveFocus()
 
-    expect(screen.getByRole('button', { name: 'Зменшити кількість' })).not.toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Збільшити кількість' })).toBeDisabled()
+    fireEvent.click(decrease)
+    expect(handleChange).not.toHaveBeenCalled()
+
+    rerender(<QuantityStepper value={10} min={1} max={10} onChange={handleChange} />)
+
+    expect(decrease).toHaveAttribute('aria-disabled', 'false')
+    expect(increase).not.toBeDisabled()
+    expect(increase).toHaveAttribute('aria-disabled', 'true')
+
+    fireEvent.click(increase)
+    expect(handleChange).not.toHaveBeenCalled()
+  })
+
+  it('clamps to valid range when stepping from an out-of-bounds value', () => {
+    const handleChange = jest.fn()
+    const { rerender } = render(
+      <QuantityStepper value={15} min={1} max={10} onChange={handleChange} />,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Зменшити кількість' }))
+    expect(handleChange).toHaveBeenCalledWith(10)
+
+    handleChange.mockClear()
+    rerender(<QuantityStepper value={-5} min={1} max={10} onChange={handleChange} />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Збільшити кількість' }))
+    expect(handleChange).toHaveBeenCalledWith(1)
   })
 
   it('disables both buttons and mutes value when disabled', () => {
