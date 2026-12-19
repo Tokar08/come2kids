@@ -61,3 +61,12 @@ jobs:
 
       - name: Run tests
         run: npm run test -- --ci --coverage
+        
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
