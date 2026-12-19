@@ -24,6 +24,7 @@
     "check": "npm run format && npm run lint && npm run format:check && npm run test"
   },
   "dependencies": {
+    "@zxing/browser": "^0.2.1",
     "axios": "^1.22.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
