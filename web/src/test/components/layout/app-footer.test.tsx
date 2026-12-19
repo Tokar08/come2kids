@@ -13,14 +13,14 @@ const footerProps = {
       links: [
         { label: 'Події', href: '/events' },
         { label: 'Організації', href: '/organizations' },
-        { label: 'Питання та відповіді', href: '/faq' },
+        { label: 'Питання та відповіді', href: '/questions' },
       ],
     },
     {
       title: 'Організаторам',
       links: [
-        { label: 'Створити організацію', href: '/organizations/create' },
-        { label: 'Кабінет організації', href: '/organizations/my' },
+        { label: 'Створити організацію', href: '/org/new' },
+        { label: 'Кабінет організації', href: '/org' },
       ],
     },
     {

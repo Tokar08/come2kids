@@ -9,7 +9,7 @@ export const headerStrings = {
   navItems: [
     { label: 'Події', href: '/events' },
     { label: 'Організації', href: '/organizations' },
-    { label: 'Q&A', href: '/faq' },
+    { label: 'Q&A', href: '/questions' },
   ],
   loginLabel: 'Увійти',
   loginHref: '/login',
@@ -17,11 +17,11 @@ export const headerStrings = {
   registerHref: '/register',
   moderatorBadgeLabel: '• Модератор',
   organizationLabel: 'Моя організація',
-  organizationHref: '/organizations/my',
+  organizationHref: '/org',
   profileLabel: 'Профіль',
-  profileHref: '/profile',
+  profileHref: '/account/profile',
   ticketsLabel: 'Мої квитки',
-  ticketsHref: '/tickets',
+  ticketsHref: '/account/tickets',
   logoutLabel: 'Вийти',
 }
 
@@ -37,14 +37,14 @@ export const footerStrings = {
       links: [
         { label: 'Події', href: '/events' },
         { label: 'Організації', href: '/organizations' },
-        { label: 'Питання та відповіді', href: '/faq' },
+        { label: 'Питання та відповіді', href: '/questions' },
       ],
     },
     {
       title: 'Організаторам',
       links: [
-        { label: 'Створити організацію', href: '/organizations/create' },
-        { label: 'Кабінет організації', href: '/organizations/my' },
+        { label: 'Створити організацію', href: '/org/new' },
+        { label: 'Кабінет організації', href: '/org' },
       ],
     },
     {

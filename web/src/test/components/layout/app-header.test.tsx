@@ -16,7 +16,7 @@ const headerProps = {
   navItems: [
     { label: 'Події', href: '/events' },
     { label: 'Організації', href: '/organizations' },
-    { label: 'Q&A', href: '/faq' },
+    { label: 'Q&A', href: '/questions' },
   ],
   loginLabel: 'Увійти',
   loginHref: '/login',
@@ -24,11 +24,11 @@ const headerProps = {
   registerHref: '/register',
   moderatorBadgeLabel: '• Модератор',
   organizationLabel: 'Моя організація',
-  organizationHref: '/organizations/my',
+  organizationHref: '/org',
   profileLabel: 'Профіль',
-  profileHref: '/profile',
+  profileHref: '/account/profile',
   ticketsLabel: 'Мої квитки',
-  ticketsHref: '/tickets',
+  ticketsHref: '/account/tickets',
   logoutLabel: 'Вийти',
 }
 
@@ -75,7 +75,7 @@ describe('AppHeader', () => {
       'href',
       '/organizations',
     )
-    expect(screen.getByRole('link', { name: 'Q&A' })).toHaveAttribute('href', '/faq')
+    expect(screen.getByRole('link', { name: 'Q&A' })).toHaveAttribute('href', '/questions')
   })
 
   it('shows login and registration links and no user chip for guests', () => {
@@ -100,10 +100,7 @@ describe('AppHeader', () => {
     mockAuth({ ...baseUser, id: 2, platform_role: 'organizer' })
     renderHeader()
 
-    expect(screen.getByRole('link', { name: 'Моя організація' })).toHaveAttribute(
-      'href',
-      '/organizations/my',
-    )
+    expect(screen.getByRole('link', { name: 'Моя організація' })).toHaveAttribute('href', '/org')
   })
 
   it('shows the moderator badge instead of the organization link', () => {

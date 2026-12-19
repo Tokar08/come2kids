@@ -6,8 +6,8 @@ import type { UserMenuItem } from '@/components'
 const onSelectLogout = jest.fn()
 
 const items: UserMenuItem[] = [
-  { key: 'profile', label: 'Профіль', href: '/profile' },
-  { key: 'tickets', label: 'Мої квитки', href: '/tickets' },
+  { key: 'profile', label: 'Профіль', href: '/account/profile' },
+  { key: 'tickets', label: 'Мої квитки', href: '/account/tickets' },
   { key: 'logout', label: 'Вийти', onSelect: onSelectLogout },
 ]
 
@@ -36,8 +36,14 @@ describe('UserMenuTrigger', () => {
     fireEvent.click(screen.getByRole('button', { name: /Олена/ }))
 
     expect(screen.getByRole('menu')).toBeInTheDocument()
-    expect(screen.getByRole('menuitem', { name: 'Профіль' })).toHaveAttribute('href', '/profile')
-    expect(screen.getByRole('menuitem', { name: 'Мої квитки' })).toHaveAttribute('href', '/tickets')
+    expect(screen.getByRole('menuitem', { name: 'Профіль' })).toHaveAttribute(
+      'href',
+      '/account/profile',
+    )
+    expect(screen.getByRole('menuitem', { name: 'Мої квитки' })).toHaveAttribute(
+      'href',
+      '/account/tickets',
+    )
     expect(screen.getByRole('menuitem', { name: 'Вийти' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Олена/ })).toHaveAttribute('aria-expanded', 'true')
   })

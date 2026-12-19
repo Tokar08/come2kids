@@ -15,11 +15,11 @@ const actionsProps = {
   registerHref: '/register',
   moderatorBadgeLabel: '• Модератор',
   organizationLabel: 'Моя організація',
-  organizationHref: '/organizations/my',
+  organizationHref: '/org',
   profileLabel: 'Профіль',
-  profileHref: '/profile',
+  profileHref: '/account/profile',
   ticketsLabel: 'Мої квитки',
-  ticketsHref: '/tickets',
+  ticketsHref: '/account/tickets',
   logoutLabel: 'Вийти',
 }
 
@@ -46,7 +46,7 @@ function mockAuth(user: AuthUser | null) {
 
 function renderActions() {
   return render(
-    <MemoryRouter initialEntries={['/profile']}>
+    <MemoryRouter initialEntries={['/account/profile']}>
       <Routes>
         <Route path="/" element={<div>Головна сторінка</div>} />
         <Route path="*" element={<HeaderActions {...actionsProps} />} />
@@ -83,10 +83,7 @@ describe('HeaderActions', () => {
     mockAuth({ ...baseUser, id: 2, platform_role: 'organizer' })
     renderActions()
 
-    expect(screen.getByRole('link', { name: 'Моя організація' })).toHaveAttribute(
-      'href',
-      '/organizations/my',
-    )
+    expect(screen.getByRole('link', { name: 'Моя організація' })).toHaveAttribute('href', '/org')
   })
 
   it('shows the moderator badge instead of the organization link', () => {
