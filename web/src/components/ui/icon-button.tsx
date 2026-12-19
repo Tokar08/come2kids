@@ -26,14 +26,13 @@ export interface IconButtonProps extends Omit<
 
 // Hover/pressed styles use `enabled:` so they never apply to a disabled button.
 // The icon inherits `currentColor`, so icon colour is set via `text-*` on the button.
-// TEMPORARY: replace with Figma semantic tokens from task 1.1
 const VARIANT_CLASSES: Record<IconButtonVariant, string> = {
   primary:
-    'bg-accent text-ink-900 enabled:hover:bg-accent-hover enabled:active:bg-accent-pressed disabled:bg-surface-muted disabled:text-ink-400',
+    'bg-bg-accent text-icon-primary enabled:hover:bg-bg-accent-hover enabled:active:bg-bg-accent-pressed disabled:bg-bg-disabled disabled:text-icon-muted',
   secondary:
-    'border-2 border-accent bg-transparent text-ink-900 enabled:hover:bg-accent-subtle enabled:active:border-brand enabled:active:bg-accent-subtle enabled:active:text-brand disabled:border-ink-200 disabled:text-ink-400',
+    'border-2 border-border-accent bg-transparent text-icon-primary enabled:hover:bg-bg-accent-subtle enabled:active:border-border-brand enabled:active:bg-bg-accent-subtle enabled:active:text-icon-brand disabled:border-border-subtle disabled:text-icon-muted',
   ghost:
-    'bg-transparent text-ink-900 enabled:hover:bg-surface-subtle enabled:active:bg-accent-subtle enabled:active:text-brand disabled:text-ink-400',
+    'bg-transparent text-icon-primary enabled:hover:bg-bg-subtle enabled:active:bg-bg-accent-subtle enabled:active:text-icon-brand disabled:text-icon-muted',
 }
 
 const SIZE_CLASSES: Record<IconButtonSize, string> = {

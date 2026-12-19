@@ -24,23 +24,22 @@ export interface ButtonProps extends ComponentPropsWithRef<'button'> {
 }
 
 // Hover/pressed styles use `enabled:` so they never apply to a disabled button.
-// TEMPORARY: replace with Figma semantic tokens from task 1.1
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'bg-accent text-ink-900 enabled:hover:bg-accent-hover enabled:active:bg-accent-pressed disabled:bg-surface-muted disabled:text-ink-200',
+    'bg-bg-accent text-text-primary enabled:hover:bg-bg-accent-hover enabled:active:bg-bg-accent-pressed disabled:bg-bg-disabled disabled:text-text-disabled',
   brand:
-    'bg-brand text-on-brand enabled:hover:bg-brand-hover enabled:active:bg-brand-pressed disabled:bg-surface-muted disabled:text-ink-200',
+    'bg-bg-primary text-text-on-primary enabled:hover:bg-bg-primary-hover enabled:active:bg-bg-primary-pressed disabled:bg-bg-disabled disabled:text-text-disabled',
   secondary:
-    'border-2 border-accent bg-transparent text-ink-900 enabled:hover:bg-accent-subtle enabled:active:bg-accent-subtle disabled:border-ink-400 disabled:text-ink-200',
+    'border-2 border-border-accent bg-transparent text-text-primary enabled:hover:bg-bg-accent-subtle enabled:active:bg-bg-accent-subtle disabled:border-border-default disabled:text-text-disabled',
   ghost:
-    'bg-transparent text-brand enabled:hover:bg-surface-subtle enabled:hover:text-brand-pressed enabled:active:bg-accent-subtle enabled:active:text-brand-pressed disabled:text-ink-200',
+    'bg-transparent text-text-brand enabled:hover:bg-bg-subtle enabled:hover:text-text-brand-hover enabled:active:bg-bg-accent-subtle enabled:active:text-text-brand-hover disabled:text-text-disabled',
   danger:
-    'border-2 border-danger bg-transparent text-danger enabled:hover:bg-danger-subtle enabled:active:bg-danger enabled:active:text-on-brand disabled:border-ink-400 disabled:text-ink-200',
+    'border-2 border-border-danger bg-transparent text-text-danger enabled:hover:bg-bg-danger enabled:active:bg-bg-danger-solid enabled:active:text-text-on-primary disabled:border-border-default disabled:text-text-disabled',
 }
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  l: 'h-12.5 px-6 text-lg',
-  m: 'h-10 px-5 text-base',
+  l: 'h-12.5 px-6 typo-button-l',
+  m: 'h-10 px-5 typo-button-m',
 }
 
 const ICON_SLOT_SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -73,7 +72,7 @@ export function Button({
       disabled={isDisabled}
       aria-busy={isLoading || undefined}
       className={cn(
-        'inline-flex cursor-pointer items-center justify-center gap-2 rounded-full font-heading leading-none font-medium',
+        'inline-flex cursor-pointer items-center justify-center gap-2 rounded-full',
         'transition-colors duration-150 ease-out',
         'focus-visible:shadow-focus-ring focus-visible:outline-none',
         'disabled:cursor-not-allowed',

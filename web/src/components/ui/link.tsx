@@ -21,7 +21,6 @@ interface LinkOwnProps<E extends ElementType> {
 export type LinkProps<E extends ElementType = 'a'> = LinkOwnProps<E> &
   Omit<ComponentPropsWithRef<E>, keyof LinkOwnProps<E>>
 
-// TEMPORARY: replace with Figma semantic tokens from task 1.1
 export function Link<E extends ElementType = 'a'>({
   as,
   arrow = false,
@@ -34,8 +33,8 @@ export function Link<E extends ElementType = 'a'>({
   return (
     <Component
       className={cn(
-        'inline-flex items-center gap-1 font-sans text-base/[1.4] font-semibold text-brand',
-        'transition-colors duration-150 ease-out hover:text-brand-pressed',
+        'inline-flex items-center gap-1 typo-label-m text-text-brand',
+        'transition-colors duration-150 ease-out hover:text-text-brand-hover',
         'focus-visible:shadow-focus-ring focus-visible:outline-none',
         className,
       )}

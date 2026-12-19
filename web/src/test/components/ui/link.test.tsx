@@ -15,11 +15,9 @@ describe('Link', () => {
       'inline-flex',
       'items-center',
       'gap-1',
-      'font-sans',
-      'font-semibold',
-      'text-base/[1.4]',
-      'text-brand',
-      'hover:text-brand-pressed',
+      'typo-label-m',
+      'text-text-brand',
+      'hover:text-text-brand-hover',
       'transition-colors',
       'duration-150',
       'ease-out',
@@ -62,7 +60,7 @@ describe('Link', () => {
 
     const link = screen.getByRole('link', { name: 'Усі події' })
     expect(link).toHaveAttribute('href', '/events')
-    expect(link).toHaveClass('text-brand', 'mt-2')
+    expect(link).toHaveClass('text-text-brand', 'mt-2')
 
     await user.click(link)
     expect(screen.getByText('Events page')).toBeInTheDocument()

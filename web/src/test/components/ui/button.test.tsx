@@ -16,24 +16,21 @@ describe('Button', () => {
       'justify-center',
       'gap-2',
       'rounded-full',
-      'font-heading',
-      'font-medium',
-      'leading-none',
       'transition-colors',
       'duration-150',
       'ease-out',
       'focus-visible:shadow-focus-ring',
-      'bg-accent',
-      'text-ink-900',
+      'bg-bg-accent',
+      'text-text-primary',
       'h-12.5',
       'px-6',
-      'text-lg',
+      'typo-button-l',
     )
   })
 
   it.each<[ButtonSize, string[]]>([
-    ['l', ['h-12.5', 'px-6', 'text-lg']],
-    ['m', ['h-10', 'px-5', 'text-base']],
+    ['l', ['h-12.5', 'px-6', 'typo-button-l']],
+    ['m', ['h-10', 'px-5', 'typo-button-m']],
   ])('applies size %s classes', (size, classes) => {
     render(<Button size={size}>Label</Button>)
 
@@ -44,62 +41,62 @@ describe('Button', () => {
     [
       'primary',
       [
-        'bg-accent',
-        'text-ink-900',
-        'enabled:hover:bg-accent-hover',
-        'enabled:active:bg-accent-pressed',
-        'disabled:bg-surface-muted',
-        'disabled:text-ink-200',
+        'bg-bg-accent',
+        'text-text-primary',
+        'enabled:hover:bg-bg-accent-hover',
+        'enabled:active:bg-bg-accent-pressed',
+        'disabled:bg-bg-disabled',
+        'disabled:text-text-disabled',
       ],
     ],
     [
       'brand',
       [
-        'bg-brand',
-        'text-on-brand',
-        'enabled:hover:bg-brand-hover',
-        'enabled:active:bg-brand-pressed',
-        'disabled:bg-surface-muted',
-        'disabled:text-ink-200',
+        'bg-bg-primary',
+        'text-text-on-primary',
+        'enabled:hover:bg-bg-primary-hover',
+        'enabled:active:bg-bg-primary-pressed',
+        'disabled:bg-bg-disabled',
+        'disabled:text-text-disabled',
       ],
     ],
     [
       'secondary',
       [
         'border-2',
-        'border-accent',
+        'border-border-accent',
         'bg-transparent',
-        'text-ink-900',
-        'enabled:hover:bg-accent-subtle',
-        'enabled:active:bg-accent-subtle',
-        'disabled:border-ink-400',
-        'disabled:text-ink-200',
+        'text-text-primary',
+        'enabled:hover:bg-bg-accent-subtle',
+        'enabled:active:bg-bg-accent-subtle',
+        'disabled:border-border-default',
+        'disabled:text-text-disabled',
       ],
     ],
     [
       'ghost',
       [
         'bg-transparent',
-        'text-brand',
-        'enabled:hover:bg-surface-subtle',
-        'enabled:hover:text-brand-pressed',
-        'enabled:active:bg-accent-subtle',
-        'enabled:active:text-brand-pressed',
-        'disabled:text-ink-200',
+        'text-text-brand',
+        'enabled:hover:bg-bg-subtle',
+        'enabled:hover:text-text-brand-hover',
+        'enabled:active:bg-bg-accent-subtle',
+        'enabled:active:text-text-brand-hover',
+        'disabled:text-text-disabled',
       ],
     ],
     [
       'danger',
       [
         'border-2',
-        'border-danger',
+        'border-border-danger',
         'bg-transparent',
-        'text-danger',
-        'enabled:hover:bg-danger-subtle',
-        'enabled:active:bg-danger',
-        'enabled:active:text-on-brand',
-        'disabled:border-ink-400',
-        'disabled:text-ink-200',
+        'text-text-danger',
+        'enabled:hover:bg-bg-danger',
+        'enabled:active:bg-bg-danger-solid',
+        'enabled:active:text-text-on-primary',
+        'disabled:border-border-default',
+        'disabled:text-text-disabled',
       ],
     ],
   ])('applies %s variant classes', (variant, classes) => {
@@ -117,7 +114,7 @@ describe('Button', () => {
 
     const button = screen.getByRole('button', { name: 'Видалити' })
     expect(button).toBeDisabled()
-    expect(button).toHaveClass('disabled:cursor-not-allowed', 'disabled:text-ink-200')
+    expect(button).toHaveClass('disabled:cursor-not-allowed', 'disabled:text-text-disabled')
     const unscoped = button.className.split(' ').filter((cls) => /^(hover|active):/.test(cls))
     expect(unscoped).toEqual([])
   })
@@ -234,6 +231,6 @@ describe('Button', () => {
 
     const button = screen.getByRole('button', { name: 'Надіслати' })
     expect(button).toHaveAttribute('type', 'submit')
-    expect(button).toHaveClass('w-full', 'bg-brand', 'h-10', 'mt-4')
+    expect(button).toHaveClass('w-full', 'bg-bg-primary', 'h-10', 'mt-4')
   })
 })

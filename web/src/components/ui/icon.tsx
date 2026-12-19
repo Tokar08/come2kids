@@ -22,14 +22,14 @@ const SIZE_PX: Record<IconSize, number> = {
   lg: 24,
 }
 
-// TEMPORARY: replace with --color-icon-* tokens from task 1.1
+// Figma icon/* colour tokens
 const TONE_CLASSES: Record<IconTone, string | undefined> = {
   current: undefined,
-  primary: 'text-ink-900',
-  muted: 'text-ink-400',
-  brand: 'text-brand',
-  accent: 'text-accent',
-  'on-primary': 'text-on-brand',
+  primary: 'text-icon-primary',
+  muted: 'text-icon-muted',
+  brand: 'text-icon-brand',
+  accent: 'text-icon-accent',
+  'on-primary': 'text-icon-on-primary',
 }
 
 export function Icon({
