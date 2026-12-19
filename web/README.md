@@ -68,3 +68,13 @@ time through Vite `define` (see `__API_BASE_URL__`). `.env.example` is committed
 
 Jest + ts-jest + jsdom + Testing Library. `jest.setup.ts` provides the injected
 `__API_BASE_URL__` global and jest-dom matchers.
+
+## Git Hooks & Commit Convention (`web/`)
+
+Frontend hooks are managed with Husky and installed automatically when running `npm install` inside `web/`. Both hooks run **only** for commits that modify files under `web/` and do not affect backend (`api/`) commits:
+
+- **`pre-commit`** (`lint-staged`): runs ESLint, Stylelint, and Prettier on staged files in `web/`.
+- **`commit-msg`** (`commitlint`): enforces [Conventional Commits](https://www.conventionalcommits.org/) (`@commitlint/config-conventional`):
+  - Format: `<type>(<optional-scope>): <lowercase subject>` (max 100 characters, no trailing period)
+  - Allowed types: `feat`, `fix`, `chore`, `ci`, `refactor`, `test`, `docs`, `style`, `perf`, `build`, `revert`
+  - Example: `feat(web): add footer`, `fix(select): set empty defaultValue for placeholder`
