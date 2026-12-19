@@ -1,6 +1,7 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { useTranslation } from 'react-i18next'
 import { I18nProvider, i18n, resources } from '@/i18n'
+import { storeLocale } from '@/i18n/storage'
 import { useLocale } from '@/utils'
 
 function collectKeys(obj: Record<string, unknown>, prefix = ''): string[] {
@@ -84,5 +85,43 @@ describe('i18n', () => {
     expect(screen.getByTestId('locale')).toHaveTextContent('en')
     expect(screen.getByTestId('action')).toHaveTextContent('Save')
     expect(document.documentElement.lang).toBe('en')
+  })
+
+  it('keeps the selected locale in memory when localStorage.setItem throws', async () => {
+    const setItemSpy = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('QuotaExceededError')
+    })
+
+    function SecondConsumer() {
+      const { locale } = useLocale()
+      return <span data-testid="second-locale">{locale}</span>
+    }
+
+    try {
+      const { rerender } = render(
+        <I18nProvider>
+          <SampleConsumer />
+        </I18nProvider>,
+      )
+
+      fireEvent.click(screen.getByRole('button', { name: 'toggle' }))
+
+      rerender(
+        <I18nProvider>
+          <SampleConsumer />
+          <SecondConsumer />
+        </I18nProvider>,
+      )
+
+      expect(screen.getByTestId('locale')).toHaveTextContent('en')
+      expect(screen.getByTestId('second-locale')).toHaveTextContent('en')
+    } finally {
+      setItemSpy.mockRestore()
+      storeLocale('uk')
+      localStorage.clear()
+      await act(async () => {
+        await i18n.changeLanguage('uk')
+      })
+    }
   })
 })
