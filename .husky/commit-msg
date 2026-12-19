@@ -2,6 +2,10 @@ if [ ! -d "web/node_modules" ]; then
   exit 0
 fi
 
+if ! git diff --cached --name-only -- web/ | grep -q .; then
+  exit 0
+fi
+
 MSG_FILE="$1"
 case "$MSG_FILE" in
   /*) ;;
