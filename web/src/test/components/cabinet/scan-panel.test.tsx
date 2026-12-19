@@ -35,7 +35,7 @@ function renderPanel(onScan = jest.fn()) {
 }
 
 beforeEach(() => {
-  jest.useFakeTimers({ advanceTimers: true })
+  jest.useFakeTimers()
   jest.clearAllMocks()
   decodeMock.mockImplementation((_id, _el, cb: DecodeCallback) => {
     callback = cb
@@ -145,11 +145,12 @@ describe('ScanPanel', () => {
   })
 
   it('shows the camera error but keeps the manual form when access is denied', async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime })
     decodeMock.mockRejectedValue(new Error('denied'))
     const onScan = renderPanel()
     expect(await screen.findByRole('alert')).toHaveTextContent('Немає доступу до камери')
-    await userEvent.type(screen.getByLabelText('Код квитка'), 'ABC')
-    await userEvent.click(screen.getByRole('button', { name: 'Перевірити' }))
+    await user.type(screen.getByLabelText('Код квитка'), 'ABC')
+    await user.click(screen.getByRole('button', { name: 'Перевірити' }))
     expect(onScan).toHaveBeenCalledWith('ABC')
   })
 
@@ -160,18 +161,43 @@ describe('ScanPanel', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Немає доступу до камери')
   })
 
+  it('stops the scanner so the camera is released on a fatal decode error', async () => {
+    renderPanel()
+    await flush()
+    expect(stop).not.toHaveBeenCalled()
+    act(() => callback(undefined, new Error('boom'), { stop }))
+    expect(stop).toHaveBeenCalled()
+  })
+
+  it('stops the scanner via callback controls when it fails before the decode promise resolves', async () => {
+    let resolve!: (controls: { stop: () => void }) => void
+    decodeMock.mockImplementation((_id, _el, cb: DecodeCallback) => {
+      callback = cb
+      return new Promise((r) => {
+        resolve = r
+      })
+    })
+    renderPanel()
+    await flush()
+    act(() => callback(undefined, new Error('boom'), { stop }))
+    expect(stop).toHaveBeenCalledTimes(1)
+    await act(async () => resolve({ stop }))
+  })
+
   it('submits trimmed manual input and clears it', async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime })
     const onScan = renderPanel()
     const input = screen.getByLabelText('Код квитка')
-    await userEvent.type(input, '  XYZ  {enter}')
+    await user.type(input, '  XYZ  {enter}')
     expect(onScan).toHaveBeenCalledWith('XYZ')
     expect(input).toHaveValue('')
   })
 
   it('does not submit empty or whitespace-only input', async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime })
     const onScan = renderPanel()
-    await userEvent.click(screen.getByRole('button', { name: 'Перевірити' }))
-    await userEvent.type(screen.getByLabelText('Код квитка'), '   {enter}')
+    await user.click(screen.getByRole('button', { name: 'Перевірити' }))
+    await user.type(screen.getByLabelText('Код квитка'), '   {enter}')
     expect(onScan).not.toHaveBeenCalled()
   })
 })

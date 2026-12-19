@@ -156,7 +156,7 @@ curl http://localhost:8080/up             # відповідь api (health check
 
 - `try_files $uri $uri/ /index.html` — SPA-fallback для глибоких посилань;
 - `/assets/` — `Cache-Control: public, max-age=31536000, immutable`; `index.html` — `no-cache`;
-- `/api/`, `/up` і `/rails/` проксуються на `http://api:80` (`/rails/` — бо медіа віддаються відносними шляхами `/rails/active_storage/...`);
+- `/api/`, `/up` і `/rails/active_storage/` проксуються на `http://api:80`. Для `/rails/active_storage/` дозволені лише `GET`/`HEAD` (медіа віддаються відносними шляхами; direct uploads, disk PUT та решта `/rails/*` назовні не проксуються);
 - `client_max_body_size 20m` для завантаження зображень, gzip увімкнено.
 
 `VITE_API_BASE_URL` — build-аргумент (`ARG`), за замовчуванням порожній: застосунок викликає відносний `/api`, який проксує nginx. У dev-режимі (`npm run dev`) ті самі шляхи `/api`, `/up`, `/rails` проксуються Vite на `VITE_BACKEND_URL`.

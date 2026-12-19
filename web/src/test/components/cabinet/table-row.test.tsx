@@ -36,10 +36,11 @@ describe('TableRow', () => {
   })
 
   it('calls onView when the action button is clicked', async () => {
+    const user = userEvent.setup()
     const onView = jest.fn()
     renderRow(onView)
 
-    await userEvent.click(screen.getByRole('button', { name: 'Переглянути' }))
+    await user.click(screen.getByRole('button', { name: 'Переглянути' }))
 
     expect(onView).toHaveBeenCalledTimes(1)
   })

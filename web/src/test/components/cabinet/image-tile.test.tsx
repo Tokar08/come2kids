@@ -42,10 +42,11 @@ describe('ImageTile', () => {
   })
 
   it('cover toggle reflects aria-pressed and calls onToggleCover', async () => {
+    const user = userEvent.setup()
     const { onToggleCover } = setup({ isCover: true })
     const toggle = screen.getByRole('button', { name: labels.coverLabel })
     expect(toggle).toHaveAttribute('aria-pressed', 'true')
-    await userEvent.click(toggle)
+    await user.click(toggle)
     expect(onToggleCover).toHaveBeenCalledTimes(1)
   })
 
@@ -68,8 +69,9 @@ describe('ImageTile', () => {
   })
 
   it('calls onDelete', async () => {
+    const user = userEvent.setup()
     const { onDelete } = setup()
-    await userEvent.click(screen.getByRole('button', { name: labels.deleteLabel }))
+    await user.click(screen.getByRole('button', { name: labels.deleteLabel }))
     expect(onDelete).toHaveBeenCalledTimes(1)
   })
 })

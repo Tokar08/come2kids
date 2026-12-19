@@ -67,7 +67,7 @@ export function ScanPanel({
         return new BrowserMultiFormatReader().decodeFromVideoDevice(
           undefined,
           video,
-          (result, error) => {
+          (result, error, scanControls) => {
             if (cancelled) return
             if (result) {
               const text = result.getText()
@@ -78,6 +78,9 @@ export function ScanPanel({
               lastAt = now
               if (!isDuplicate) onScanRef.current(text)
             } else if (error && !isFrameError(error)) {
+              // Fatal: release the camera. `controls` may not be assigned yet (callback can fire before
+              // decodeFromVideoDevice resolves), so also use the controls zxing passes to the callback.
+              ;(controls ?? scanControls)?.stop()
               setCameraFailed(true)
             }
           },
