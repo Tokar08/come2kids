@@ -6,8 +6,8 @@ import {
   ConfirmEmailPage,
   CreateOrganizationPage,
   EventDetailsPage,
+  EventsCatalogPage,
   ForgotPasswordPage,
-  HomePage,
   LoginPage,
   ModerationAppealsPage,
   ModerationEventsPage,
@@ -52,8 +52,8 @@ export function AppRouter({ user }: AppRouterProps) {
   return (
     <Routes>
       <Route element={<MainLayout />}>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/events" element={<Navigate to="/" replace />} />
+        <Route path="/" element={<EventsCatalogPage />} />
+        <Route path="/events" element={<EventsCatalogPage />} />
         <Route path="/events/:id" element={<EventDetailsPage />} />
         <Route path="/organizations" element={<OrganizationsPage />} />
         <Route path="/organizations/:slug" element={<OrganizationDetailsPage />} />

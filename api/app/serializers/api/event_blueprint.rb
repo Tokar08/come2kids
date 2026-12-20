@@ -4,10 +4,14 @@ module Api
   class EventBlueprint < Blueprinter::Base
     identifier :id
 
-    fields :time_zone, :location_type, :address, :city, :online_url, :banner_url, :status, :reviews_count
+    fields :time_zone, :location_type, :address, :city, :online_url, :banner_url, :status
+
+    field :reviews_count do |event|
+      event.event_reviews.count
+    end
 
     field :average_rating do |event|
-      event.average_rating&.to_f
+      event.event_reviews.average(:rating)&.to_f
     end
     field :title do |event|
       event.event_translations.find { |t| t.locale == I18n.locale.to_s }&.title

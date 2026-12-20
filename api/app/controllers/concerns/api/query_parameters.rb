@@ -22,6 +22,7 @@ module Api
       total_count = filtered_relation.count
       records = filtered_relation
         .order(sort_column => direction)
+        .order(id: direction)
         .offset((page - 1) * page_size)
         .limit(page_size)
 

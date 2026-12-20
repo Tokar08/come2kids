@@ -12,3 +12,4 @@ export * from './feedback'
 
 export { Pagination, type PaginationProps, Tabs, type TabsProps } from './navigation'
 export { Drawer, type DrawerProps, Modal, type ModalProps } from './overlay'
+export * from './event'

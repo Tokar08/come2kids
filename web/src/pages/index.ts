@@ -1,6 +1,6 @@
-export * from './home-page'
 export * from './not-found-page'
 export * from './event-details-page'
+export * from './events-catalog-page'
 export * from './organizations-page'
 export * from './organization-details-page'
 export * from './questions-page'

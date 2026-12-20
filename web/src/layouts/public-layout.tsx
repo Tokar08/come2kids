@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { AppFooter, AppHeader } from '@/components'
+import { useLocale } from '@/utils'
 import { footerCopyright, footerStrings, headerStrings, logoStrings } from './strings'
 
 export interface PublicLayoutProps {
@@ -7,22 +8,27 @@ export interface PublicLayoutProps {
 }
 
 export function PublicLayout({ children }: PublicLayoutProps) {
+  const { locale } = useLocale()
+  const logo = logoStrings[locale]
+  const header = headerStrings[locale]
+  const footer = footerStrings[locale]
+
   return (
     <div className="flex min-h-screen flex-col">
       <AppHeader
-        logoAriaLabel={logoStrings.ariaLabel}
-        logoInkText={logoStrings.inkText}
-        logoVioletText={logoStrings.violetText}
-        {...headerStrings}
+        logoAriaLabel={logo.ariaLabel}
+        logoInkText={logo.inkText}
+        logoVioletText={logo.violetText}
+        {...header}
       />
       <main className="mx-auto w-full max-w-content flex-1">{children}</main>
       <AppFooter
-        logoAriaLabel={logoStrings.ariaLabel}
-        logoInkText={logoStrings.inkText}
-        logoVioletText={logoStrings.violetText}
-        brandDescription={footerStrings.brandDescription}
-        sections={footerStrings.sections}
-        copyright={footerCopyright(new Date().getFullYear())}
+        logoAriaLabel={logo.ariaLabel}
+        logoInkText={logo.inkText}
+        logoVioletText={logo.violetText}
+        brandDescription={footer.brandDescription}
+        sections={footer.sections}
+        copyright={footerCopyright[locale](new Date().getFullYear())}
       />
     </div>
   )
