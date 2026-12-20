@@ -3,7 +3,8 @@ import type { FormEvent } from 'react'
 
 import type { IScannerControls } from '@zxing/browser'
 
-import { Alert, Button, Input } from '@/components/ui'
+import { Input } from '@/components/form'
+import { Alert, Button } from '@/components/ui'
 
 /** Identical codes decoded within this window of the previous frame fire `onScan` only once. */
 const DUPLICATE_WINDOW_MS = 2000

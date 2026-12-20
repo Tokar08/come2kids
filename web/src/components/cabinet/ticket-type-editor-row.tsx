@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 
-import { Input } from '@/components/ui'
+import { Input } from '@/components/form'
 
 import { formatPriceMinor, parsePriceMinor, parseQuantity } from './price'
 
