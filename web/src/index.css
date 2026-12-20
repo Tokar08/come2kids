@@ -167,6 +167,30 @@
       opacity: 0.5;
     }
   }
+
+  /* Drawer (Figma: "Move in 250 ms ease-out") and its scrim → animate-drawer-in, animate-fade-in */
+  --animate-drawer-in: drawer-in 250ms ease-out;
+  --animate-fade-in: fade-in 250ms ease-out;
+
+  @keyframes drawer-in {
+    from {
+      transform: translateX(100%);
+    }
+
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
 }
 
 /*

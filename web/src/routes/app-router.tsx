@@ -38,6 +38,8 @@ import {
   UnsubscribePage,
 } from '@/pages'
 
+import { ModerationLayout } from '@/pages/moderation/moderation-layout'
+import { OrgFeedbackLayout } from '@/pages/org/org-feedback-layout'
 import { GuestRoute, ModeratorRoute, ProtectedRoute } from '@/routes'
 
 import type { AuthUser } from '@/types/auth'
@@ -85,18 +87,24 @@ export function AppRouter({ user }: AppRouterProps) {
           <Route path="/org/events/:id/participants" element={<OrgEventParticipantsPage />} />
           <Route path="/org/events/:id/check-in" element={<OrgEventCheckInPage />} />
           <Route path="/org/managers" element={<OrgManagersPage />} />
-          <Route path="/org/questions" element={<OrgQuestionsPage />} />
-          <Route path="/org/reviews" element={<OrgReviewsPage />} />
+          {/* Only S4.09 / S4.10 use the cabinet shell so far; the other /org pages are
+              still stubs owned by the organization cabinet work. */}
+          <Route element={<OrgFeedbackLayout />}>
+            <Route path="/org/questions" element={<OrgQuestionsPage />} />
+            <Route path="/org/reviews" element={<OrgReviewsPage />} />
+          </Route>
         </Route>
 
         <Route element={<ModeratorRoute user={user} />}>
           <Route path="/moderation" element={<Navigate to="/moderation/organizations" replace />} />
-          <Route path="/moderation/organizations" element={<ModerationOrganizationsPage />} />
-          <Route path="/moderation/events" element={<ModerationEventsPage />} />
-          <Route path="/moderation/revisions" element={<ModerationRevisionsPage />} />
-          <Route path="/moderation/appeals" element={<ModerationAppealsPage />} />
-          <Route path="/moderation/questions" element={<ModerationQuestionsPage />} />
-          <Route path="/moderation/logs" element={<ModerationLogsPage />} />
+          <Route element={<ModerationLayout />}>
+            <Route path="/moderation/organizations" element={<ModerationOrganizationsPage />} />
+            <Route path="/moderation/events" element={<ModerationEventsPage />} />
+            <Route path="/moderation/revisions" element={<ModerationRevisionsPage />} />
+            <Route path="/moderation/appeals" element={<ModerationAppealsPage />} />
+            <Route path="/moderation/questions" element={<ModerationQuestionsPage />} />
+            <Route path="/moderation/logs" element={<ModerationLogsPage />} />
+          </Route>
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />
