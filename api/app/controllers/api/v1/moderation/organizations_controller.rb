@@ -18,7 +18,7 @@ module Api
             [ status, params[:page], params[:per_page], params[:sort], params[:city] ].map(&:to_s).join('|')
           )
           payload = Caching::Store.fetch('moderation', 'organizations', cache_key, expires_in: 20.seconds) do
-            relation = filter_by_status(Organization.includes(:organization_translations, :owner), status)
+            relation = filter_by_status(Organization.includes(:organization_translations, :owner, logo_attachment: :blob), status)
             records, pagination = paginate_collection(relation, sortable: SORTABLE, filterable: { city: :city })
             {
               data: Api::ModerationOrganizationBlueprint.render_as_hash(records),

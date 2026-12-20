@@ -32,14 +32,7 @@ module Api
       end
 
       field :logo_url do |organization, _options|
-        if organization.respond_to?(:logo) && organization.logo.attached?
-          Rails.application.routes.url_helpers.rails_blob_url(
-            organization.logo,
-            only_path: true
-          )
-        else
-          organization.logo_url
-        end
+        Api::LogoUrl.for(organization)
       end
     end
   end

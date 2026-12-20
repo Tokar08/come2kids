@@ -109,7 +109,7 @@ module Api
         def organizer_events(organization)
           relation = organization.events.includes(
             :pending_revision, :event_translations, :ticket_types, :category,
-            organization: :organization_translations
+            organization: [ :organization_translations, { logo_attachment: :blob } ]
           )
           relation = relation.where(deleted_at: nil) unless include_deleted?
           relation = relation.where(status: params[:status]) if params[:status].present?
