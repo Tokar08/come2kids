@@ -61,13 +61,12 @@ function joinMessages(messages: string[]): string | null {
 
 function extractApiError(error: unknown): ExtractedApiError | null {
   if (error instanceof ApiRequestError) {
-    const errors = toStringArray((error as { errors?: unknown }).errors)
     return {
       status: error.status,
       code: error.code,
       message: error.message,
       details: toErrorDetails(error.details),
-      errors,
+      errors: toStringArray(error.errors),
     }
   }
 
@@ -134,7 +133,7 @@ export function applyApiErrors<TFieldValues extends FieldValues>(
   }
 
   // Exception endpoint `PUT /api/v1/users/me` returns 422 `{ errors: [...] }`
-  if (extracted.errors && extracted.errors.length > 0) {
+  if (extracted.status === 422 && extracted.errors && extracted.errors.length > 0) {
     return joinMessages(extracted.errors) ?? defaultFallback
   }
 

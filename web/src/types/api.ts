@@ -14,6 +14,7 @@ export interface ApiError {
   code: string
   message: string
   details?: ApiErrorDetail[]
+  errors?: string[]
 }
 
 export type TicketStatus = 'valid' | 'used' | 'cancelled'

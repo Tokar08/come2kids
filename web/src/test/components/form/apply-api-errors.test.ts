@@ -1,7 +1,8 @@
+import { AxiosError, AxiosHeaders, type AxiosAdapter, type AxiosResponse } from 'axios'
 import type { UseFormSetError } from 'react-hook-form'
 import { applyApiErrors } from '@/components/form'
 import { i18n } from '@/i18n'
-import { ApiRequestError } from '@/services/api-client'
+import { apiClient, apiRequest, ApiRequestError } from '@/services/api-client'
 
 interface DemoFormValues {
   email: string
@@ -9,12 +10,38 @@ interface DemoFormValues {
   password: string
 }
 
+function createErrorAdapter(status: number, data: unknown): AxiosAdapter {
+  return (config) => {
+    const response: AxiosResponse = {
+      data,
+      status,
+      statusText: '',
+      headers: new AxiosHeaders(),
+      config,
+    }
+    return Promise.reject(
+      new AxiosError(
+        `Request failed with status code ${status}`,
+        AxiosError.ERR_BAD_REQUEST,
+        config,
+        undefined,
+        response,
+      ),
+    )
+  }
+}
+
 describe('applyApiErrors', () => {
+  const originalAdapter = apiClient.defaults.adapter
   let setError: jest.MockedFunction<UseFormSetError<DemoFormValues>>
 
   beforeEach(async () => {
     setError = jest.fn()
     await i18n.changeLanguage('uk')
+  })
+
+  afterEach(() => {
+    apiClient.defaults.adapter = originalAdapter
   })
 
   afterAll(async () => {
@@ -90,7 +117,39 @@ describe('applyApiErrors', () => {
     expect(general).toBe('Невідома помилка поля')
   })
 
-  it('handles the PUT /api/v1/users/me 422 { errors: [...] } exception shape', () => {
+  it('preserves and displays 422 { errors: [...] } from PUT /api/v1/users/me through apiClient', async () => {
+    apiClient.defaults.adapter = createErrorAdapter(422, {
+      errors: ["First name can't be blank", 'Phone is invalid'],
+    })
+
+    let caught: unknown
+    try {
+      await apiRequest('/api/v1/users/me', { method: 'PUT', data: { user: {} } })
+    } catch (error) {
+      caught = error
+    }
+
+    expect(caught).toBeInstanceOf(ApiRequestError)
+    const general = applyApiErrors<DemoFormValues>(caught, setError)
+
+    expect(setError).not.toHaveBeenCalled()
+    expect(general).toBe("First name can't be blank. Phone is invalid")
+  })
+
+  it('handles a normalized 422 profile error even when code is UNKNOWN', () => {
+    const normalizedError = new ApiRequestError(422, {
+      code: 'UNKNOWN',
+      message: 'Request failed with status code 422',
+      errors: ["First name can't be blank", 'Phone is invalid'],
+    })
+
+    const general = applyApiErrors<DemoFormValues>(normalizedError, setError)
+
+    expect(setError).not.toHaveBeenCalled()
+    expect(general).toBe("First name can't be blank. Phone is invalid")
+  })
+
+  it('handles raw Axios-like 422 { errors: [...] } responses', () => {
     const axiosLikeError = {
       response: {
         status: 422,
@@ -100,15 +159,32 @@ describe('applyApiErrors', () => {
       },
     }
 
-    const generalFromAxios = applyApiErrors<DemoFormValues>(axiosLikeError, setError)
-    expect(setError).not.toHaveBeenCalled()
-    expect(generalFromAxios).toBe("First name can't be blank. Phone is invalid")
+    const general = applyApiErrors<DemoFormValues>(axiosLikeError, setError)
 
-    const generalFromPlain = applyApiErrors<DemoFormValues>(
-      { errors: ['Помилка профілю'] },
-      setError,
+    expect(setError).not.toHaveBeenCalled()
+    expect(general).toBe("First name can't be blank. Phone is invalid")
+  })
+
+  it('falls back to validation.serverError for 500 or UNKNOWN responses containing an errors array', () => {
+    const rawServerError = {
+      response: {
+        status: 500,
+        data: { errors: ['Internal failure'] },
+      },
+    }
+    const unknownWithErrors = new ApiRequestError(0, {
+      code: 'UNKNOWN',
+      message: 'Network Error',
+      errors: ['Internal socket error'],
+    })
+
+    expect(applyApiErrors<DemoFormValues>(rawServerError, setError)).toBe(
+      'Помилка сервера. Спробуйте ще раз пізніше.',
     )
-    expect(generalFromPlain).toBe('Помилка профілю')
+    expect(applyApiErrors<DemoFormValues>(unknownWithErrors, setError)).toBe(
+      'Помилка сервера. Спробуйте ще раз пізніше.',
+    )
+    expect(setError).not.toHaveBeenCalled()
   })
 
   it('returns the API message without setting fields for non-422 errors with details', () => {

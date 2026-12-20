@@ -109,6 +109,21 @@ describe('apiClient', () => {
     })
   })
 
+  it('preserves the errors array on 422 profile validation responses', async () => {
+    const errors = ["First name can't be blank", 'Phone is invalid']
+    reply = { status: 422, data: { errors } }
+
+    const request = apiRequest('/api/v1/users/me', { method: 'PUT', data: {} })
+
+    await expect(request).rejects.toBeInstanceOf(ApiRequestError)
+    await expect(request).rejects.toMatchObject({
+      status: 422,
+      code: 'VALIDATION_FAILED',
+      message: "First name can't be blank",
+      errors,
+    })
+  })
+
   it('falls back to UNKNOWN when the error body is not JSON', async () => {
     reply = { status: 500, data: 'Internal Server Error' }
 
