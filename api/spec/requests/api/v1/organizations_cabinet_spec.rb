@@ -312,6 +312,35 @@ RSpec.describe 'Organization cabinet', type: :request do
     end
   end
 
+  describe 'malformed translations' do
+    it 'answers 422 for arrays on create and update' do
+      [ [ { uk: { name: 'X' } } ], { uk: [ { name: 'X' } ] }, { en: [ { name: 'X' } ] } ].each do |translations|
+        put "/api/v1/organizations/#{organization.id}", params: { organization: { translations: translations } },
+                                                        headers: auth_headers(owner), as: :json
+        expect(response).to have_http_status(:unprocessable_content)
+
+        post '/api/v1/organizations', params: { organization: { contact_email: 'a@example.com',
+                                                                translations: translations } },
+                                      headers: auth_headers(stranger), as: :json
+        expect(response).to have_http_status(:unprocessable_content)
+      end
+    end
+  end
+
+  describe 'logo change notifications' do
+    before { organization.update!(status: 'approved') }
+
+    it 'notifies subscribers on upload and on removal, but not when there is nothing to remove' do
+      notify = have_enqueued_job(Subscriptions::NotifyJob).with('organization_updated', organization.id, anything)
+      remove = -> { delete "/api/v1/organizations/#{organization.id}/logo", headers: auth_headers(owner) }
+
+      expect { put_logo(owner, upload(png)) }.to notify
+      expect { remove.call }.to notify
+      organization.reload
+      expect { remove.call }.not_to have_enqueued_job(Subscriptions::NotifyJob)
+    end
+  end
+
   describe 'PUT /api/v1/organizations/:id/logo' do
     it 'attaches the logo and exposes it in every response' do
       put_logo(owner, upload(png))

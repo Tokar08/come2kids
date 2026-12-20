@@ -302,7 +302,8 @@ RSpec.configure do |config|
           },
           organizationTranslations: {
             type: :object,
-            description: 'uk is required on create; a blank en block is skipped (on update it removes en)',
+            description: 'uk is required on create. A blank en block is skipped on create. To remove English on update ' \
+                         "send en: { name: '', description: '' }; Ukrainian must remain",
             properties: %i[uk en].index_with do
               { type: :object, properties: { name: { type: :string }, description: { type: :string } } }
             end

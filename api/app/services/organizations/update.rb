@@ -43,7 +43,7 @@ module Organizations
         changed_translations.each(&:save!)
         removed_translations.each { |translation| @organization.organization_translations.destroy(translation) }
       end
-      notify_subscribers if changed
+      NotifySubscribers.call(@organization) if changed
       Success(@organization)
     rescue ActiveRecord::RecordInvalid => e
       if e.record&.respond_to?(:errors)
@@ -101,15 +101,6 @@ module Organizations
 
     def blank_block?(values)
       @nested.key?('en') && values.values.all?(&:blank?)
-    end
-
-    # FR-SUB-2: organization info is public as soon as it is saved, so subscribers of an approved
-    # organization are told right away. The version keeps two separate edits from being deduplicated.
-    def notify_subscribers
-      return unless @organization.accepts_event_changes?
-
-      Subscriptions::NotifyJob.perform_later('organization_updated', @organization.id,
-                                             'version' => Time.current.to_f.to_s)
     end
   end
 end

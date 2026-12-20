@@ -29,6 +29,7 @@ en:
       cannot_remove_owner: "You cannot remove the owner of the organization."
       blocked: "The organization is blocked and cannot be changed."
       logo_missing: "Attach a logo file."
+      translations_invalid: "Translations must be an object keyed by uk and en"
       logo_too_large: "The logo must be 5 MB or smaller."
       logo_invalid_type: "The logo must be a JPEG, PNG or WEBP image."
     answers:

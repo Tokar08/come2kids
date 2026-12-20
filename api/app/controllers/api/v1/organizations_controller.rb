@@ -7,6 +7,7 @@ module Api
 
       before_action :authenticate_user!
       before_action :set_organization, only: %i[show update]
+      before_action :validate_translations_shape, only: %i[create update]
       after_action :verify_authorized
 
       def my
@@ -91,6 +92,15 @@ module Api
 
       def set_organization
         @organization = find_organization(params[:id])
+      end
+
+      # permit lets arrays of hashes through, and the services expect objects.
+      def validate_translations_shape
+        translations = params.require(:organization)[:translations]
+        return unless translations.is_a?(Array) ||
+                      (translations.respond_to?(:values) && translations.values.grep(Array).any?)
+
+        handle_failure(I18n.t('errors.organizations.translations_invalid'))
       end
 
       def organization_params

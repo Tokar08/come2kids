@@ -8,7 +8,10 @@ module Organizations
     def self.call(organization:)
       return Dry::Monads::Failure(:organization_blocked) if organization.blocked?
 
-      organization.logo.purge_later if organization.logo.attached?
+      if organization.logo.attached?
+        organization.logo.purge_later
+        NotifySubscribers.call(organization)
+      end
       Dry::Monads::Success(organization)
     end
   end

@@ -26,7 +26,10 @@ module Organizations
       content_type = Marcel::MimeType.for(@upload.tempfile)
       return invalid(I18n.t('errors.organizations.logo_invalid_type')) unless CONTENT_TYPES.include?(content_type)
 
-      attach(content_type) ? Success(@organization) : Failure(@organization.errors)
+      return Failure(@organization.errors) unless attach(content_type)
+
+      NotifySubscribers.call(@organization)
+      Success(@organization)
     end
 
     private
