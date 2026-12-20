@@ -116,7 +116,7 @@ export function ScanPanel({
         {title}
       </h2>
 
-      {cameraFailed && <Alert variant="error">{cameraErrorLabel}</Alert>}
+      {cameraFailed && <Alert tone="danger">{cameraErrorLabel}</Alert>}
 
       <video
         ref={videoRef}
