@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { AppRouter } from '@/routes'
+import { orgFeedbackService } from '@/services'
 import type { AuthUser } from '@/types'
 import { AuthProvider } from '@/context'
 import { ToastProvider } from '@/components'
@@ -27,11 +28,6 @@ const regularUser: AuthUser = {
   email: 'user@demo.com',
   platform_role: 'user',
 }
-const organizerUser: AuthUser = {
-  id: 3,
-  email: 'organizer@demo.com',
-  platform_role: 'organizer',
-}
 
 const moderatorUser: AuthUser = {
   id: 2,
@@ -50,7 +46,20 @@ function renderWithRouter(initialPath: string, user: AuthUser | null) {
     </AuthProvider>,
   )
 }
+
 describe('AppRouter', () => {
+  let myOrganizationsSpy: jest.SpyInstance
+
+  beforeEach(() => {
+    myOrganizationsSpy = jest
+      .spyOn(orgFeedbackService, 'myOrganizations')
+      .mockResolvedValue({ data: [] })
+  })
+
+  afterEach(() => {
+    myOrganizationsSpy.mockRestore()
+  })
+
   it('renders public pages for guests', () => {
     renderWithRouter('/organizations', null)
     expect(screen.getByRole('heading', { name: 'Організації' })).toBeInTheDocument()
@@ -91,14 +100,29 @@ describe('AppRouter', () => {
     expect(screen.getByRole('heading', { name: 'Створити організацію' })).toBeInTheDocument()
   })
 
-  it('redirects regular user from organization cabinet routes to home', () => {
+  it('redirects user without organization membership from cabinet routes to home', async () => {
     renderWithRouter('/org/events/new', regularUser)
-    expect(screen.getByText('Home Page')).toBeInTheDocument()
+    expect(await screen.findByText('Home Page')).toBeInTheDocument()
   })
 
-  it('allows organizer to visit organization cabinet routes', () => {
-    renderWithRouter('/org/events/new', organizerUser)
-    expect(screen.getByRole('heading', { name: 'Редактор події' })).toBeInTheDocument()
+  it('allows organization member to visit organization cabinet routes', async () => {
+    myOrganizationsSpy.mockResolvedValueOnce({
+      data: [
+        {
+          role: 'owner',
+          organization: {
+            id: 1,
+            slug: 'kids-club',
+            status: 'approved',
+            name: 'Kids Club',
+            logo_url: null,
+          },
+        },
+      ],
+    })
+
+    renderWithRouter('/org/events/new', regularUser)
+    expect(await screen.findByRole('heading', { name: 'Редактор події' })).toBeInTheDocument()
   })
 
   it('redirects regular user from moderation route to home', () => {
