@@ -1,4 +1,4 @@
-import i18n from 'i18next'
+import { createInstance, type i18n as I18n } from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { common as enCommon } from './locales/en/common'
 import { status as enStatus } from './locales/en/status'
@@ -22,6 +22,8 @@ export const resources = {
     validation: enValidation,
   },
 } as const
+
+const i18n: I18n = createInstance()
 
 if (!i18n.isInitialized) {
   void i18n.use(initReactI18next).init({

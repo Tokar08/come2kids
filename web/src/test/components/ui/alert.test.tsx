@@ -125,7 +125,7 @@ describe('Alert', () => {
     expect(texts.children).toHaveLength(3)
     expect(texts.children[0]).toHaveClass('typo-label-l')
     expect(texts.children[1]).toHaveClass('typo-body-s')
-    for (const slot of texts.children) {
+    for (const slot of Array.from(texts.children)) {
       expect(slot).toHaveTextContent(/^0$/)
     }
   })
