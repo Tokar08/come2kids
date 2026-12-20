@@ -4,12 +4,13 @@
   "version": "0.0.0",
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
+    "prepare": "node -e \"const fs = require('node:fs'); if (fs.existsSync('../.git') && fs.existsSync('node_modules/husky/bin.js')) { process.chdir('..'); require('node:child_process').spawnSync(process.execPath, ['web/node_modules/husky/bin.js', '.husky'], { stdio: 'inherit' }); }\"",
     "lint": "eslint .",
     "lint:css": "stylelint \"src/**/*.css\"",
     "lint:css:fix": "stylelint \"src/**/*.css\" --fix",
@@ -29,11 +30,15 @@
     "@dnd-kit/utilities": "^3.2.2",
     "@zxing/browser": "^0.2.1",
     "axios": "^1.22.0",
+    "i18next": "^27.2.15",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-i18next": "^18.0.3",
     "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@eslint/js": "^9.39.5",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.5",
@@ -51,9 +56,11 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^17.15.0",
+    "husky": "^9.1.7",
     "identity-obj-proxy": "^3.0.0",
     "jest": "^30.4.2",
     "jest-environment-jsdom": "^30.5.2",
+    "lint-staged": "^17.7.0",
     "prettier": "^3.10.2",
     "stylelint": "^18.2.0",
     "stylelint-config-standard": "^41.1.0",

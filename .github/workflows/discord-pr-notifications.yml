@@ -1,0 +1,132 @@
+name: Discord PR Notifications
+
+on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
+      - review_requested
+      - closed
+
+  issue_comment:
+    types:
+      - created
+
+  pull_request_review_comment:
+    types:
+      - created
+
+  pull_request_review:
+    types:
+      - submitted
+
+permissions: {}
+
+jobs:
+  notify:
+    name: Notify Discord
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+
+    # Skip: comments on plain issues and PRs that are still drafts
+    # (ready_for_review notifies later). Bot activity is NOT filtered, so
+    # CodeRabbit / Dependabot messages are sent too.
+    if: >-
+      github.event.pull_request.draft != true &&
+      (github.event_name != 'issue_comment' || github.event.issue.pull_request)
+
+    steps:
+      - name: Send Discord notification
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          EVENT_NAME: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          ACTOR: ${{ github.event.sender.login }}
+          ACTOR_AVATAR: ${{ github.event.sender.avatar_url }}
+          PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
+          PR_TITLE: ${{ github.event.pull_request.title || github.event.issue.title }}
+          PR_URL: ${{ github.event.pull_request.html_url || github.event.issue.html_url }}
+          PR_MERGED: ${{ github.event.pull_request.merged }}
+          REVIEW_STATE: ${{ github.event.review.state }}
+          REQUESTED_REVIEWER: ${{ github.event.requested_reviewer.login || github.event.requested_team.name }}
+          LINK: ${{ github.event.comment.html_url || github.event.review.html_url || github.event.pull_request.html_url || github.event.issue.html_url }}
+          COMMENT: ${{ github.event.comment.body || github.event.review.body }}
+        run: |
+          if [ -z "$DISCORD_WEBHOOK_URL" ]; then
+            echo "::notice::DISCORD_WEBHOOK_URL is not set (e.g. a PR from a fork); skipping."
+            exit 0
+          fi
+
+          # Embed colors: green = new, blue = update, purple = merged,
+          # red = closed / changes requested, grey = other.
+          DESCRIPTION=""
+          case "$EVENT_NAME:$ACTION" in
+            pull_request:opened)
+              EVENT="🆕 Pull Request opened"; COLOR=3066993 ;;
+            pull_request:synchronize)
+              EVENT="🔄 Pull Request updated (new commits)"; COLOR=3447003 ;;
+            pull_request:reopened)
+              EVENT="♻️ Pull Request reopened"; COLOR=3066993 ;;
+            pull_request:ready_for_review)
+              EVENT="✅ Pull Request ready for review"; COLOR=3066993 ;;
+            pull_request:review_requested)
+              EVENT="👀 Review requested from ${REQUESTED_REVIEWER:-someone}"; COLOR=15844367 ;;
+            pull_request:closed)
+              if [ "$PR_MERGED" = "true" ]; then
+                EVENT="🎉 Pull Request merged"; COLOR=10181046
+              else
+                EVENT="🚫 Pull Request closed without merging"; COLOR=15158332
+              fi
+              ;;
+            issue_comment:created)
+              EVENT="💬 New comment"; COLOR=3447003 ;;
+            pull_request_review_comment:created)
+              EVENT="📍 New code review comment"; COLOR=3447003 ;;
+            pull_request_review:submitted)
+              case "$REVIEW_STATE" in
+                approved)          EVENT="✅ Pull Request approved"; COLOR=3066993 ;;
+                changes_requested) EVENT="❌ Changes requested"; COLOR=15158332 ;;
+                *)                 EVENT="📝 New review"; COLOR=3447003 ;;
+              esac
+              ;;
+            *)
+              EVENT="📌 Pull Request activity"; COLOR=9807270 ;;
+          esac
+
+          # Pass everything through jq: it slices by characters (not bytes, so
+          # Cyrillic is never cut in half) and escapes all user-controlled text.
+          # allowed_mentions.parse = [] stops @everyone / @here / role pings.
+          jq -n \
+            --arg event "$EVENT" \
+            --arg title "#${PR_NUMBER} ${PR_TITLE}" \
+            --arg url "$LINK" \
+            --arg actor "$ACTOR" \
+            --arg avatar "$ACTOR_AVATAR" \
+            --arg repo "$GITHUB_REPOSITORY" \
+            --arg comment "$COMMENT" \
+            --argjson color "$COLOR" '
+            def cut($n): if length > $n then .[:$n] + "…" else . end;
+            {
+              allowed_mentions: {parse: []},
+              embeds: [{
+                author: {
+                  name: $actor,
+                  icon_url: $avatar
+                },
+                title: ($title | cut(250)),
+                url: $url,
+                description: (
+                  "**" + $event + "**"
+                  + (if $comment != "" then "\n\n" + ($comment | cut(300)) else "" end)
+                ),
+                color: $color,
+                footer: {text: $repo}
+              }]
+            }' |
+          curl --fail --silent --show-error \
+            --max-time 10 --retry 3 \
+            -H "Content-Type: application/json" \
+            -d @- \
+            "$DISCORD_WEBHOOK_URL"
