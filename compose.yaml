@@ -102,7 +102,10 @@ services:
       context: ./web
     restart: unless-stopped
     ports:
-      - "${WEB_PORT:-8080}:8080"
+      # Loopback by default: the web container speaks plain HTTP, so in production it
+      # must sit behind a TLS terminator on the same host. Set WEB_BIND=0.0.0.0 only
+      # when that is intended (see docs/SETUP.md).
+      - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8080}:8080"
     depends_on:
       - api
 
