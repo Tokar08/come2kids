@@ -1,10 +1,12 @@
 export type PlatformRole = 'user' | 'moderator' | 'organizer'
 export type PreferredLocale = 'uk' | 'en'
+export type OrgRole = 'owner' | 'manager'
 
 export interface AuthUser {
   id: number
   email: string
   platform_role: PlatformRole
+  organization_role?: OrgRole | null
   first_name?: string
   last_name?: string
   preferred_locale?: PreferredLocale

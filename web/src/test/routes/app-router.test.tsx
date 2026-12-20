@@ -27,6 +27,11 @@ const regularUser: AuthUser = {
   email: 'user@demo.com',
   platform_role: 'user',
 }
+const organizerUser: AuthUser = {
+  id: 3,
+  email: 'organizer@demo.com',
+  platform_role: 'organizer',
+}
 
 const moderatorUser: AuthUser = {
   id: 2,
@@ -81,8 +86,18 @@ describe('AppRouter', () => {
     expect(screen.getByRole('heading', { name: 'Профіль' })).toBeInTheDocument()
   })
 
-  it('allows authenticated user to visit organization cabinet routes', () => {
+  it('allows authenticated regular user to visit organization creation page', () => {
+    renderWithRouter('/org/new', regularUser)
+    expect(screen.getByRole('heading', { name: 'Створити організацію' })).toBeInTheDocument()
+  })
+
+  it('redirects regular user from organization cabinet routes to home', () => {
     renderWithRouter('/org/events/new', regularUser)
+    expect(screen.getByText('Home Page')).toBeInTheDocument()
+  })
+
+  it('allows organizer to visit organization cabinet routes', () => {
+    renderWithRouter('/org/events/new', organizerUser)
     expect(screen.getByRole('heading', { name: 'Редактор події' })).toBeInTheDocument()
   })
 
