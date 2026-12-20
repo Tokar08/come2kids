@@ -6,6 +6,12 @@ Faker::Config.locale = 'uk'
 
 puts "Cleaning database..."
 Appeal.delete_all
+# Tables filled by db/seeds/moderation_demo.rb; they reference events, organizations and users.
+Answer.delete_all
+Question.delete_all
+OrganizationReview.delete_all
+EventRevision.delete_all
+TicketType.delete_all
 ModerationLog.delete_all
 EventTranslation.delete_all
 OrganizationTranslation.delete_all
@@ -283,6 +289,8 @@ EventTranslation.find_or_create_by!(event: review_event, locale: "uk") do |t|
   t.title = "Майстер-клас з робототехніки (на модерації)"
   t.description = "Подія чекає рішення модератора"
 end
+
+load Rails.root.join("db/seeds/moderation_demo.rb")
 
 puts "Seed data created successfully:"
 puts "Moderator: #{moderator.email}"

@@ -9,7 +9,9 @@ import { useOverlay } from './use-overlay'
 export type ModalType = 'default' | 'confirm'
 
 export interface ModalProps {
-  open: boolean
+  open?: boolean
+  isOpen?: boolean
+  footer?: ReactNode
   onClose: () => void
   title: string
   closeLabel: string
@@ -25,6 +27,8 @@ const CLOSE_BUTTON_CLASS =
 
 export function Modal({
   open,
+  isOpen,
+  footer,
   onClose,
   title,
   closeLabel,
@@ -34,16 +38,17 @@ export function Modal({
   cancelLabel,
   onConfirm,
 }: ModalProps) {
+  const effectiveOpen = isOpen ?? open ?? false
   const titleId = useId()
-  const panelRef = useOverlay(open, onClose)
+  const panelRef = useOverlay(effectiveOpen, onClose)
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
-    const frame = requestAnimationFrame(() => setVisible(open))
+    const frame = requestAnimationFrame(() => setVisible(effectiveOpen))
     return () => cancelAnimationFrame(frame)
-  }, [open])
+  }, [effectiveOpen])
 
-  if (!open) return null
+  if (!effectiveOpen) return null
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-6">
@@ -80,6 +85,7 @@ export function Modal({
           </button>
         </div>
         {children}
+        {footer ? <div className="mt-4 flex justify-end gap-2">{footer}</div> : null}
         {type === 'confirm' && (
           <div className="flex justify-end gap-3">
             <Button variant="ghost" onClick={onClose}>

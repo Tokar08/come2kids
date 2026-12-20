@@ -8,3 +8,7 @@ export * from './auth'
 export * from './cabinet'
 export * from './form'
 export * from './cards'
+export * from './feedback'
+
+export { Pagination, type PaginationProps, Tabs, type TabsProps } from './navigation'
+export { Drawer, type DrawerProps, Modal, type ModalProps } from './overlay'

@@ -42,7 +42,7 @@ describe('Drawer', () => {
     expect(baseProps.onClose).toHaveBeenCalledTimes(2)
 
     const scrim = screen.getByRole('dialog').previousElementSibling as HTMLElement
-    fireEvent.mouseDown(scrim)
+    fireEvent.click(scrim)
     expect(baseProps.onClose).toHaveBeenCalledTimes(3)
   })
 
