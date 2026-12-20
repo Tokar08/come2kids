@@ -8,7 +8,7 @@ fi
 
 MSG_FILE="$1"
 case "$MSG_FILE" in
-  /*) ;;
+  /*|[A-Za-z]:*) ;;
   *) MSG_FILE="$(pwd)/$MSG_FILE" ;;
 esac
 
