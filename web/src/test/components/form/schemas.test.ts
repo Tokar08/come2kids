@@ -73,6 +73,37 @@ describe('form validation schemas', () => {
   })
 
   describe('passwordSchema / createPasswordSchema / createPasswordConfirmationSchema', () => {
+    it('accepts identical passwords with leading or trailing whitespace', () => {
+      const schema = createPasswordConfirmationSchema()
+
+      const result = schema.safeParse({
+        password: ' secret123 ',
+        password_confirmation: ' secret123 ',
+      })
+
+      expect(result.success).toBe(true)
+      if (result.success) {
+        expect(result.data).toEqual({
+          password: ' secret123 ',
+          password_confirmation: ' secret123 ',
+        })
+      }
+    })
+
+    it('rejects password confirmation that differs only by whitespace', () => {
+      const schema = createPasswordConfirmationSchema()
+
+      const result = schema.safeParse({
+        password: 'secret123',
+        password_confirmation: 'secret123 ',
+      })
+
+      expect(result.success).toBe(false)
+      if (!result.success) {
+        expect(result.error.issues[0].path).toEqual(['password_confirmation'])
+        expect(result.error.issues[0].message).toBe('Паролі не збігаються')
+      }
+    })
     it('validates default and custom minimum password length', () => {
       expect(passwordSchema.parse('secret123')).toBe('secret123')
 

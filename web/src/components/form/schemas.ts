@@ -110,11 +110,15 @@ export function createNumberSchema(options: NumberRangeOptions = {}) {
   return schema
 }
 
+const requiredRawStringSchema = z
+  .string({ error: () => i18n.t('required', { ns: 'validation' }) })
+  .min(1, { error: () => i18n.t('required', { ns: 'validation' }) })
+
 export function createPasswordConfirmationSchema(min = DEFAULT_PASSWORD_MIN_LENGTH) {
   return z
     .object({
       password: createPasswordSchema(min),
-      password_confirmation: requiredSchema,
+      password_confirmation: requiredRawStringSchema,
     })
     .refine((data) => data.password === data.password_confirmation, {
       path: ['password_confirmation'],
