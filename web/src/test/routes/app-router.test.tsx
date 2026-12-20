@@ -3,6 +3,20 @@ import { MemoryRouter } from 'react-router-dom'
 import { AppRouter } from '@/routes'
 import type { AuthUser } from '@/types'
 import { AuthProvider } from '@/context'
+import { ToastProvider } from '@/components'
+
+// Moderation pages load queues on mount; routing tests only need empty pages.
+jest.mock('@/services/moderation-service', () => {
+  const emptyPage = () =>
+    Promise.resolve({
+      data: [],
+      pagination: { page: 1, pageSize: 20, totalCount: 0, totalPages: 0 },
+    })
+  return {
+    moderationService: new Proxy({}, { get: () => emptyPage }),
+    questionsService: new Proxy({}, { get: () => emptyPage }),
+  }
+})
 
 jest.mock('@/pages/home-page', () => ({
   HomePage: () => <div>Home Page</div>,
@@ -23,9 +37,11 @@ const moderatorUser: AuthUser = {
 function renderWithRouter(initialPath: string, user: AuthUser | null) {
   return render(
     <AuthProvider>
-      <MemoryRouter initialEntries={[initialPath]}>
-        <AppRouter user={user} />
-      </MemoryRouter>
+      <ToastProvider closeLabel="Закрити">
+        <MemoryRouter initialEntries={[initialPath]}>
+          <AppRouter user={user} />
+        </MemoryRouter>
+      </ToastProvider>
     </AuthProvider>,
   )
 }
@@ -77,7 +93,7 @@ describe('AppRouter', () => {
 
   it('redirects /moderation to /moderation/organizations for moderator', () => {
     renderWithRouter('/moderation', moderatorUser)
-    expect(screen.getByRole('heading', { name: 'Модерація організацій' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Організації', level: 1 })).toBeInTheDocument()
   })
 
   it('allows moderator to visit moderation logs page', () => {
