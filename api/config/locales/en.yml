@@ -27,6 +27,10 @@ en:
       cannot_add_owner: "The owner of the organization cannot be added as a manager."
       not_a_member: "This user is not a member of the organization."
       cannot_remove_owner: "You cannot remove the owner of the organization."
+      blocked: "The organization is blocked and cannot be changed."
+      logo_missing: "Attach a logo file."
+      logo_too_large: "The logo must be 5 MB or smaller."
+      logo_invalid_type: "The logo must be a JPEG, PNG or WEBP image."
     answers:
       forbidden: "You are not allowed to answer this question."
     event_media:

@@ -28,11 +28,12 @@ RSpec.describe 'Organizations: create', type: :request do
           organization: {
             type: :object,
             properties: {
+              translations: { '$ref' => '#/components/schemas/organizationTranslations' },
               name: { type: :string, example: 'Come2Kids Events' },
               description: { type: :string, example: 'Organizing the best events' },
               contact_email: { type: :string, example: 'contact@example.com' }
             },
-            required: %w[name contact_email]
+            required: %w[contact_email]
           }
         },
         required: %w[organization]

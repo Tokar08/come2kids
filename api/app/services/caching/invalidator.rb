@@ -13,7 +13,7 @@ module Caching
     end
 
     def organization_changed!(slug = nil)
-      Store.delete('organizations', 'show', slug) if slug.present?
+      %w[uk en].each { |locale| Store.delete('organizations', 'show', slug, locale) } if slug.present?
       Store.delete_matched('organizations:index:*')
       Store.delete_matched('moderation:organizations:*')
       Store.delete_matched('events:index:*')

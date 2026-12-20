@@ -3,9 +3,29 @@
 module Api
   module V1
     class OrganizationsController < ApplicationController
+      include OrganizationResponses
+
       before_action :authenticate_user!
-      before_action :set_organization, only: [ :update ]
+      before_action :set_organization, only: %i[show update]
       after_action :verify_authorized
+
+      def my
+        authorize Organization
+
+        memberships = current_user.company_members
+                                  .joins(:organization)
+                                  .where(organizations: { deleted_at: nil }, role_id: [ Role::OWNER_ID, Role::MANAGER_ID ])
+                                  .includes(:role, organization: [ :organization_translations,
+                                                                   { logo_attachment: :blob } ])
+                                  .order(:organization_id)
+        render json: { data: Api::MyOrganizationBlueprint.render_as_hash(memberships) }
+      end
+
+      def show
+        authorize @organization
+
+        render json: { data: organization_details(@organization) }
+      end
 
       def create
         authorize Organization
@@ -14,7 +34,8 @@ module Api
           user: current_user,
           name: organization_params[:name],
           description: organization_params[:description],
-          contact_email: organization_params[:contact_email]
+          contact_email: organization_params[:contact_email],
+          translations: organization_params[:translations]&.to_h
         )
 
         case result
@@ -44,7 +65,8 @@ module Api
           phone: organization_params[:phone],
           website: organization_params[:website],
           address: organization_params[:address],
-          city: organization_params[:city]
+          city: organization_params[:city],
+          translations: organization_params[:translations]&.to_h
         )
 
         case result
@@ -54,6 +76,7 @@ module Api
           App::Log.info(component: 'organizations', msg: 'organization_updated', organization_id: org.id)
           render json: {
             message: I18n.t('organizations.updated'),
+            data: organization_details(org),
             organization: org.as_json(
               only: %i[id slug status contact_email phone website address city]
             )
@@ -67,49 +90,15 @@ module Api
       private
 
       def set_organization
-        @organization = Organization.find(params[:id])
+        @organization = find_organization(params[:id])
       end
 
       def organization_params
         params.require(:organization).permit(
           :name, :description, :contact_email,
-          :phone, :website, :address, :city
+          :phone, :website, :address, :city,
+          translations: { uk: %i[name description], en: %i[name description] }
         )
-      end
-
-      def handle_failure(error)
-        if error == :already_owner
-          render json: {
-            code: 'ALREADY_OWNER',
-            message: I18n.t('errors.organizations.already_owner')
-          }, status: :unprocessable_content
-
-        elsif error.is_a?(ActiveModel::Errors) || error.respond_to?(:messages)
-          error_details = if error.respond_to?(:map)
-                            error.map { |e| { field: e.attribute, error: e.type } }
-          else
-            error.messages.map { |field, messages| { field: field, error: messages.join(', ') } }
-          end
-
-          render json: {
-            code: 'VALIDATION_ERROR',
-            message: I18n.t('api_errors.validation_error'),
-            details: error_details
-          }, status: :unprocessable_content
-
-        else
-          details = case error
-          when Hash then [ { field: 'base', error: error.to_s } ]
-          when String then [ { field: 'base', error: error } ]
-          else [ { field: 'base', error: I18n.t('api_errors.validation_error') } ]
-          end
-
-          render json: {
-            code: 'VALIDATION_ERROR',
-            message: I18n.t('api_errors.validation_error'),
-            details: details
-          }, status: :unprocessable_content
-        end
       end
     end
   end

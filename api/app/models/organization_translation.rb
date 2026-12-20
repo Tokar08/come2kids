@@ -7,7 +7,7 @@ class OrganizationTranslation < ApplicationRecord
 
   validates :locale, inclusion: { in: LOCALES }
   validates :locale, uniqueness: { scope: :organization_id }
-  validates :name, presence: true
+  validates :name, presence: true, length: { maximum: 150 }
 
   scope :uk, -> { where(locale: 'uk') }
   scope :en, -> { where(locale: 'en') }

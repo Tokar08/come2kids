@@ -300,6 +300,78 @@ RSpec.configure do |config|
             properties: { data: { "$ref" => "#/components/schemas/eventRevision" } },
             required: %w[data]
           },
+          organizationTranslations: {
+            type: :object,
+            description: 'uk is required on create; a blank en block is skipped (on update it removes en)',
+            properties: %i[uk en].index_with do
+              { type: :object, properties: { name: { type: :string }, description: { type: :string } } }
+            end
+          },
+          organizationDetails: {
+            type: :object,
+            properties: {
+              id: { type: :integer },
+              slug: { type: :string },
+              status: { type: :string, enum: Organization::STATUSES },
+              contact_email: { type: :string },
+              phone: { type: :string, nullable: true },
+              website: { type: :string, nullable: true },
+              address: { type: :string, nullable: true },
+              city: { type: :string, nullable: true },
+              logo_url: { type: :string, nullable: true },
+              rejection_reason: { type: :string, nullable: true },
+              block_reason: { type: :string, nullable: true },
+              approved_at: timestamp,
+              average_rating: { type: :number, nullable: true },
+              reviews_count: { type: :integer },
+              translations: {
+                type: :object,
+                properties: %i[uk en].index_with do
+                  {
+                    type: :object,
+                    nullable: true,
+                    properties: { name: { type: :string }, description: { type: :string, nullable: true } }
+                  }
+                end,
+                required: %w[uk en]
+              },
+              role: { type: :string, enum: %w[owner manager] }
+            },
+            required: %w[id slug status contact_email phone website address city logo_url rejection_reason
+                         block_reason approved_at average_rating reviews_count translations role]
+          },
+          organizationDetailsResponse: {
+            type: :object,
+            properties: { data: { '$ref' => '#/components/schemas/organizationDetails' } },
+            required: %w[data]
+          },
+          myOrganizations: {
+            type: :object,
+            properties: {
+              data: {
+                type: :array,
+                items: {
+                  type: :object,
+                  properties: {
+                    role: { type: :string, enum: %w[owner manager] },
+                    organization: {
+                      type: :object,
+                      properties: {
+                        id: { type: :integer },
+                        slug: { type: :string },
+                        status: { type: :string, enum: Organization::STATUSES },
+                        name: { type: :string },
+                        logo_url: { type: :string, nullable: true }
+                      },
+                      required: %w[id slug status name logo_url]
+                    }
+                  },
+                  required: %w[role organization]
+                }
+              }
+            },
+            required: %w[data]
+          },
           participantTicket: {
             type: :object,
             properties: {

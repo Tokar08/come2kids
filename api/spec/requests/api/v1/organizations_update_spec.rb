@@ -27,6 +27,7 @@ RSpec.describe 'Api::V1::Organizations', type: :request do
           organization: {
             type: :object,
             properties: {
+              translations: { '$ref' => '#/components/schemas/organizationTranslations' },
               name: { type: :string, example: 'Updated Name' },
               description: { type: :string, example: 'Updated description' },
               contact_email: { type: :string, example: 'new@example.com' },
@@ -47,6 +48,14 @@ RSpec.describe 'Api::V1::Organizations', type: :request do
         let(:body) do
           { organization: { name: 'Updated Org', description: 'New desc', contact_email: 'updated@example.com' } }
         end
+
+        schema type: :object,
+               properties: {
+                 message: { type: :string },
+                 data: { '$ref' => '#/components/schemas/organizationDetails' },
+                 organization: { type: :object }
+               },
+               required: %w[message data]
 
         run_test!
       end
