@@ -36,7 +36,7 @@ describe('Search', () => {
       'rounded-full',
       'h-10!',
       'px-5!',
-      'hover:bg-brand-hover',
+      'enabled:hover:bg-bg-primary-hover',
       'focus-visible:shadow-focus-ring',
     )
   })

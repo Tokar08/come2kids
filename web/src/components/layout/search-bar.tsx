@@ -47,7 +47,7 @@ export function Search({
         leftIcon={<SearchIcon size={24} strokeWidth={2} aria-hidden="true" />}
         containerClassName="min-w-0 flex-1 [&>div]:h-10"
       />
-      <Button type="submit" variant="brand" size="md" className="h-10! px-5!">
+      <Button type="submit" variant="brand" className="h-10! px-5!">
         {buttonLabel}
       </Button>
     </form>

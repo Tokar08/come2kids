@@ -26,8 +26,8 @@ describe('TicketCard', () => {
 
   it.each([
     ['valid', 'Дійсний'],
-    ['used', 'Використаний'],
-    ['cancelled', 'Скасований'],
+    ['used', 'Використано'],
+    ['cancelled', 'Скасовано'],
   ] as [TicketStatus, string][])('renders the %s status badge', (status, label) => {
     renderCard(status)
 
