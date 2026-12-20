@@ -46,9 +46,14 @@ apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
 apiClient.interceptors.response.use(
   (response) => response,
   (error: AxiosError<ApiError>) => {
+    if (axios.isCancel(error)) {
+      return Promise.reject(error)
+    }
+
     if (error.response?.status === 401 && !error.config?.skipAuthRedirect) {
       redirectToLogin()
     }
+
     const status = error.response?.status ?? 0
     const data: unknown = error.response?.data
     const payload =
@@ -58,18 +63,8 @@ apiClient.interceptors.response.use(
       typeof (data as ApiError).message === 'string'
         ? (data as ApiError)
         : undefined
-    throw new ApiRequestError(status, payload ?? { code: 'UNKNOWN', message: error.message })
-  },
-)
 
-apiClient.interceptors.response.use(
-  (response) => response,
-  (error: AxiosError<ApiError>) => {
-    if (error.response?.status === 401) {
-      localStorage.removeItem('come2kids_access_token')
-      window.dispatchEvent(new CustomEvent('auth:logout'))
-    }
-    return Promise.reject(error)
+    throw new ApiRequestError(status, payload ?? { code: 'UNKNOWN', message: error.message })
   },
 )
 

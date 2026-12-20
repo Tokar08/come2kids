@@ -24,7 +24,7 @@ module Events
     # so the catalog and moderation share one definition of what the public may see.
     def base_scope
       Event.publicly_visible
-           .includes(:category, :event_translations, organization: :organization_translations)
+           .includes(:category, :event_translations, organization: [ :organization_translations, { logo_attachment: :blob } ])
     end
 
     def by_date_range(scope)

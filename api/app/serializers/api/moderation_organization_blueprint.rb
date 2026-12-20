@@ -5,8 +5,10 @@ module Api
   class ModerationOrganizationBlueprint < Blueprinter::Base
     identifier :id
 
-    fields :slug, :status, :contact_email, :phone, :website, :address, :city, :logo_url,
+    fields :slug, :status, :contact_email, :phone, :website, :address, :city,
            :rejection_reason, :block_reason, :approved_by_id, :blocked_by_id
+
+    field(:logo_url) { |organization| Api::LogoUrl.for(organization) }
 
     field(:name) { |organization| organization.name }
 

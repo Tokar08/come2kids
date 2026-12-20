@@ -6,6 +6,7 @@
     "allowImportingTsExtensions": false
   },
   "include": ["src", "jest.setup.ts"],
+  // Override parent's exclude so test files are included in compilation
   "exclude": [],
   "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.spec.tsbuildinfo"
 }

@@ -100,8 +100,12 @@ Rails.application.routes.draw do
         resources :activity_logs, path: 'activity-logs', only: :index
       end
 
+      # Organization cabinet: must be declared before organizations/:id
+      get 'organizations/my', to: 'organizations#my'
+
       # Organization events (US-5.1)
-      resources :organizations, only: %i[create update] do
+      resources :organizations, only: %i[show create update] do
+        resource :logo, only: %i[update destroy], module: :organizations
         resources :reviews, only: %i[index create], controller: 'organization_reviews'
         resources :questions, only: %i[index create]
         resources :events, only: %i[index create update destroy], module: :organizations do
@@ -114,7 +118,7 @@ Rails.application.routes.draw do
           resources :check_ins, only: :create, module: :events
           resource :check_in_statistics, only: :show, module: :events
         end
-        resources :managers, only: [:index, :create, :destroy],
+        resources :managers, only: %i[index create destroy],
                   controller: 'organizations/managers',
                   param: :user_id
         resources :ownership_transfers, only: :create, controller: 'organizations/ownership_transfers'

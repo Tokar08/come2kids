@@ -2,6 +2,8 @@ import { useQuery } from '@tanstack/react-query'
 import { apiRequest } from '@/services/api-client'
 import { queryKeys } from '@/api/query/keys'
 
+// TODO: Replace with ResponseOf<'/api/v1/events/{id}', 'get'> once rswag specs
+// describe the response body. Track: https://github.com/UA-5382-Ruby/come2kids/issues/109
 export interface EventDetail {
   id: number
   title?: string | null
@@ -23,7 +25,7 @@ export interface EventDetail {
 export function useEvent(id: number) {
   return useQuery({
     queryKey: queryKeys.events.detail(id),
-    queryFn: () => apiRequest<EventDetail>(`/api/v1/events/${id}`),
+    queryFn: ({ signal }) => apiRequest<EventDetail>(`/api/v1/events/${id}`, { signal }),
     enabled: Boolean(id),
   })
 }

@@ -38,8 +38,3 @@ export type HeaderParamsOf<P extends ApiPaths, M extends HttpMethod> =
   Operation<P, M> extends { parameters: { header: infer H } } ? H : undefined
 
 export type Schema<K extends keyof components['schemas']> = components['schemas'][K]
-
-export type ApiError = {
-  error: string
-  details?: Array<{ field: string; message: string }>
-}

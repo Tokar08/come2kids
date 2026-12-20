@@ -16,7 +16,9 @@
     "lint:css:fix": "stylelint \"src/**/*.css\" --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "typecheck": "tsc -b && tsc -p tsconfig.spec.json",
+    "typecheck": "tsc -b && tsc -p tsconfig.spec.json && tsc -p tsconfig.e2e.json",
+    "e2e": "playwright test",
+    "e2e:ui": "playwright test --ui",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
@@ -25,16 +27,25 @@
     "api:types:check": "node scripts/generate-api-types.mjs && tsc --noEmit src/api/generated/schema.ts"
   },
   "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
     "@tanstack/react-query": "^5.108.9",
+    "@zxing/browser": "^0.2.1",
     "axios": "^1.22.0",
+    "i18next": "^27.2.15",
+    "lucide-react": "^1.94.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.7"
+    "react-i18next": "^18.0.3",
+    "react-router-dom": "^7.18.7",
+    "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
