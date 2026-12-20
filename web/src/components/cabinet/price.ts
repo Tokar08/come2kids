@@ -2,7 +2,13 @@ const PRICE_PATTERN = /^(\d*)(?:[.,](\d{0,2}))?$/
 
 /** Formats minor units (e.g. cents) as a canonical decimal string: `12345` → `"123.45"`. */
 export function formatPriceMinor(priceMinor: number): string {
-  return (priceMinor / 100).toFixed(2)
+  // Integer math only: dividing the whole value as a float loses precision near
+  // Number.MAX_SAFE_INTEGER (9007199254740990 would format as "...409.91").
+  const sign = priceMinor < 0 ? '-' : ''
+  const abs = Math.abs(priceMinor)
+  const cents = abs % 100
+  const units = (abs - cents) / 100
+  return `${sign}${units}.${String(cents).padStart(2, '0')}`
 }
 
 /**

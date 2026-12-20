@@ -68,6 +68,11 @@ describe('ImageTile', () => {
     )
   })
 
+  it('hides the description text from browse mode so the alt is not read twice', () => {
+    setup()
+    expect(screen.getByText('Фото 1')).toHaveAttribute('aria-hidden', 'true')
+  })
+
   it('calls onDelete', async () => {
     const user = userEvent.setup()
     const { onDelete } = setup()

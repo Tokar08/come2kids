@@ -143,7 +143,7 @@ Emails in development are caught by Mailpit (SMTP `localhost:1025`). Failed jobs
 
 #### Frontend у Docker
 
-Сервіс `web` ([`web/Dockerfile`](../web/Dockerfile)) збирає React/Vite-застосунок і віддає його через nginx. Порт задає `WEB_PORT` (за замовчуванням `8080`, `compose.yaml`).
+Сервіс `web` ([`web/Dockerfile`](../web/Dockerfile)) збирає React/Vite-застосунок і віддає його через nginx (`nginxinc/nginx-unprivileged`: процес працює не від root і слухає `8080` всередині контейнера). Зовнішній порт задає `WEB_PORT` (за замовчуванням `8080`, `compose.yaml`). `HEALTHCHECK` перевіряє `/`, тож `docker compose ps` показує реальний стан.
 
 ```bash
 docker compose up -d --build web api
@@ -157,6 +157,7 @@ curl http://localhost:8080/up             # відповідь api (health check
 - `try_files $uri $uri/ /index.html` — SPA-fallback для глибоких посилань;
 - `/assets/` — `Cache-Control: public, max-age=31536000, immutable`; `index.html` — `no-cache`;
 - `/api/`, `/up` і `/rails/active_storage/` проксуються на `http://api:80`. Для `/rails/active_storage/` дозволені лише `GET`/`HEAD` (медіа віддаються відносними шляхами; direct uploads, disk PUT та решта `/rails/*` назовні не проксуються);
-- `client_max_body_size 20m` для завантаження зображень, gzip увімкнено.
+- `client_max_body_size 20m` для завантаження зображень, gzip увімкнено;
+- `server_tokens off`; статичні відповіді мають `X-Content-Type-Options: nosniff` і `Referrer-Policy: strict-origin-when-cross-origin` ([`web/security-headers.conf`](../web/security-headers.conf)). `Content-Security-Policy` додамо, коли будуть відомі дозволені origins.
 
 `VITE_API_BASE_URL` — build-аргумент (`ARG`), за замовчуванням порожній: застосунок викликає відносний `/api`, який проксує nginx. У dev-режимі (`npm run dev`) ті самі шляхи `/api`, `/up`, `/rails` проксуються Vite на `VITE_BACKEND_URL`.

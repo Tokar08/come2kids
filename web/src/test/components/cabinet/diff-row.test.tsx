@@ -9,6 +9,7 @@ interface Overrides {
   changed?: boolean
   beforeLabel?: string
   afterLabel?: string
+  changedLabel?: string
 }
 
 function renderRow(props: Overrides = {}) {
@@ -22,6 +23,7 @@ function renderRow(props: Overrides = {}) {
           changed={props.changed}
           beforeLabel={props.beforeLabel}
           afterLabel={props.afterLabel}
+          changedLabel={props.changedLabel}
         />
       </tbody>
     </table>,
@@ -91,5 +93,31 @@ describe('DiffRow', () => {
     for (const cell of screen.getAllByRole('cell')) {
       expect(cell).not.toHaveClass('bg-danger-subtle')
     }
+  })
+
+  it('marks changed values with a visible, non-colour cue hidden from assistive tech', () => {
+    renderRow()
+    const [before, after] = screen.getAllByTestId('diff-marker')
+
+    expect(before).toHaveTextContent('−')
+    expect(after).toHaveTextContent('+')
+    expect(before).toHaveAttribute('aria-hidden', 'true')
+    expect(after).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  it('announces the change with a visually hidden label', () => {
+    renderRow({ changedLabel: 'змінено' })
+
+    for (const label of screen.getAllByText('(змінено)')) {
+      expect(label).toHaveClass('sr-only')
+    }
+    expect(screen.getAllByText('(змінено)')).toHaveLength(2)
+  })
+
+  it('renders no change cues for equal values', () => {
+    renderRow({ before: 'Київ', after: 'Київ', changedLabel: 'змінено' })
+
+    expect(screen.queryByTestId('diff-marker')).not.toBeInTheDocument()
+    expect(screen.queryByText('(змінено)')).not.toBeInTheDocument()
   })
 })

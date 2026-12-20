@@ -18,6 +18,8 @@ export interface DiffRowProps {
   beforeLabel?: string
   /** Visually hidden text announced before the "after" value (e.g. "After"). */
   afterLabel?: string
+  /** Visually hidden text announced in both cells when the value changed (e.g. "changed"). */
+  changedLabel?: string
 }
 
 const CELL_CLASSES = 'px-4 py-3 text-sm text-ink-900'
@@ -30,7 +32,15 @@ function isPrimitive(value: ReactNode): value is string | number {
  * Presentational `<tr>` comparing a field before and after a revision;
  * screens provide the surrounding `<table><tbody>`.
  */
-export function DiffRow({ field, before, after, changed, beforeLabel, afterLabel }: DiffRowProps) {
+export function DiffRow({
+  field,
+  before,
+  after,
+  changed,
+  beforeLabel,
+  afterLabel,
+  changedLabel,
+}: DiffRowProps) {
   const isChanged = changed ?? !(isPrimitive(before) && isPrimitive(after) && before === after)
 
   return (
@@ -40,10 +50,23 @@ export function DiffRow({ field, before, after, changed, beforeLabel, afterLabel
       </th>
       <td className={cn(CELL_CLASSES, isChanged && 'bg-danger-subtle')}>
         {beforeLabel && <span className="sr-only">{beforeLabel} </span>}
+        {isChanged && changedLabel && <span className="sr-only">({changedLabel}) </span>}
+        {/* Non-colour cue for sighted users (WCAG 1.4.1); hidden from assistive tech. */}
+        {isChanged && (
+          <span aria-hidden="true" data-testid="diff-marker" className="mr-1 font-semibold">
+            −
+          </span>
+        )}
         {before}
       </td>
       <td className={cn(CELL_CLASSES, isChanged && 'bg-success-subtle')}>
         {afterLabel && <span className="sr-only">{afterLabel} </span>}
+        {isChanged && changedLabel && <span className="sr-only">({changedLabel}) </span>}
+        {isChanged && (
+          <span aria-hidden="true" data-testid="diff-marker" className="mr-1 font-semibold">
+            +
+          </span>
+        )}
         {after}
       </td>
     </tr>

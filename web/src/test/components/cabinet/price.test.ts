@@ -6,6 +6,8 @@ describe('formatPriceMinor', () => {
     [12345, '123.45'],
     [5, '0.05'],
     [1999, '19.99'],
+    [9007199254740990, '90071992547409.90'],
+    [Number.MAX_SAFE_INTEGER, '90071992547409.91'],
   ])('formats %i as %s', (minor, text) => {
     expect(formatPriceMinor(minor)).toBe(text)
   })
@@ -50,7 +52,7 @@ describe('parsePriceMinor', () => {
   })
 
   it('round-trips format -> parse', () => {
-    for (const minor of [0, 1, 29, 115, 1999, 12345, 99999]) {
+    for (const minor of [0, 1, 29, 115, 1999, 12345, 99999, 9007199254740990]) {
       expect(parsePriceMinor(formatPriceMinor(minor))).toBe(minor)
     }
   })

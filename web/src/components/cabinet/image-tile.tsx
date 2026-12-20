@@ -52,7 +52,8 @@ export function ImageTile({
       )}
     >
       <img src={src} alt={alt} className="aspect-square w-full rounded-sm object-cover" />
-      <span id={altId} className="sr-only">
+      {/* aria-hidden: the <img> already announces alt; aria-describedby still reads hidden nodes. */}
+      <span id={altId} className="sr-only" aria-hidden="true">
         {alt}
       </span>
       <div className="flex items-center justify-between gap-2">
