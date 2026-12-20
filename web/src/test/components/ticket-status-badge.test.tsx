@@ -3,15 +3,19 @@ import { render, screen } from '@testing-library/react'
 import { TicketStatusBadge } from '@/components'
 
 describe('TicketStatusBadge', () => {
-  it('renders the Ukrainian label for a valid ticket', () => {
-    render(<TicketStatusBadge status="valid" />)
+  it.each([
+    ['valid', 'Дійсний', 'bg-bg-success'],
+    ['used', 'Використано', 'bg-bg-muted'],
+    ['cancelled', 'Скасовано', 'bg-bg-danger'],
+  ] as const)('renders the Figma label and tone for a %s ticket', (status, label, bg) => {
+    render(<TicketStatusBadge status={status} />)
 
-    expect(screen.getByText('Дійсний')).toBeInTheDocument()
+    expect(screen.getByText(label)).toHaveClass(bg)
   })
 
-  it('applies the style of the given status', () => {
-    render(<TicketStatusBadge status="cancelled" />)
+  it('passes className through', () => {
+    render(<TicketStatusBadge status="valid" className="ml-2" />)
 
-    expect(screen.getByText('Скасований')).toHaveClass('bg-rose-100')
+    expect(screen.getByText('Дійсний')).toHaveClass('ml-2')
   })
 })

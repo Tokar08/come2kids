@@ -116,7 +116,7 @@ export function ScanPanel({
         {title}
       </h2>
 
-      {cameraFailed && <Alert variant="error">{cameraErrorLabel}</Alert>}
+      {cameraFailed && <Alert tone="danger">{cameraErrorLabel}</Alert>}
 
       <video
         ref={videoRef}
@@ -135,7 +135,7 @@ export function ScanPanel({
           autoComplete="off"
           containerClassName="flex-1"
         />
-        <Button type="submit" variant="accent">
+        <Button type="submit" variant="primary">
           {manualSubmitLabel}
         </Button>
       </form>
