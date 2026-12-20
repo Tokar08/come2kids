@@ -2,8 +2,8 @@ import type { ComponentPropsWithRef, ReactNode } from 'react'
 
 import { cn } from '@/utils'
 
-export type ButtonVariant = 'accent' | 'brand' | 'outline' | 'ghost' | 'danger'
-export type ButtonSize = 'sm' | 'md'
+export type ButtonVariant = 'primary' | 'brand' | 'secondary' | 'ghost' | 'danger'
+export type ButtonSize = 'l' | 'm'
 
 /**
  * Props for the reusable `Button` component.
@@ -17,33 +17,43 @@ export interface ButtonProps extends ComponentPropsWithRef<'button'> {
   size?: ButtonSize
   fullWidth?: boolean
   isLoading?: boolean
-  leftIcon?: ReactNode
+  /** Icon rendered before the label. Replaced by a spinner while `isLoading`. */
+  leadingIcon?: ReactNode
+  /** Icon rendered after the label. */
+  trailingIcon?: ReactNode
 }
 
+// Hover/pressed styles use `enabled:` so they never apply to a disabled button.
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  accent:
-    'bg-accent text-on-accent hover:bg-accent-hover active:bg-accent-pressed disabled:bg-surface-muted disabled:text-ink-400',
+  primary:
+    'bg-bg-accent text-text-primary enabled:hover:bg-bg-accent-hover enabled:active:bg-bg-accent-pressed disabled:bg-bg-disabled disabled:text-text-disabled',
   brand:
-    'bg-brand text-on-brand hover:bg-brand-hover active:bg-brand-pressed disabled:bg-surface-muted disabled:text-ink-400',
-  outline:
-    'border border-accent bg-surface-raised text-ink-900 hover:bg-accent-subtle active:bg-accent-subtle disabled:border-ink-400 disabled:bg-transparent disabled:text-ink-400',
+    'bg-bg-primary text-text-on-primary enabled:hover:bg-bg-primary-hover enabled:active:bg-bg-primary-pressed disabled:bg-bg-disabled disabled:text-text-disabled',
+  secondary:
+    'border-2 border-border-accent bg-transparent text-text-primary enabled:hover:bg-bg-accent-subtle enabled:active:bg-bg-accent-subtle disabled:border-border-default disabled:text-text-disabled',
   ghost:
-    'bg-transparent text-brand hover:bg-surface-subtle active:bg-accent-subtle disabled:bg-transparent disabled:text-ink-400',
+    'bg-transparent text-text-brand enabled:hover:bg-bg-subtle enabled:hover:text-text-brand-hover enabled:active:bg-bg-accent-subtle enabled:active:text-text-brand-hover disabled:text-text-disabled',
   danger:
-    'border border-danger bg-surface-raised text-danger hover:bg-danger hover:text-on-brand active:bg-danger active:text-on-brand disabled:border-ink-400 disabled:bg-transparent disabled:text-ink-400',
+    'border-2 border-border-danger bg-transparent text-text-danger enabled:hover:bg-bg-danger enabled:active:bg-bg-danger-solid enabled:active:text-text-on-primary disabled:border-border-default disabled:text-text-disabled',
 }
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: 'h-9 px-4 text-sm',
-  md: 'h-11 px-6 text-base',
+  l: 'h-12.5 px-6 typo-button-l',
+  m: 'h-10 px-5 typo-button-m',
+}
+
+const ICON_SLOT_SIZE_CLASSES: Record<ButtonSize, string> = {
+  l: 'size-5.5',
+  m: 'size-4.5',
 }
 
 export function Button({
-  variant = 'accent',
-  size = 'md',
+  variant = 'primary',
+  size = 'l',
   fullWidth = false,
   isLoading = false,
-  leftIcon,
+  leadingIcon,
+  trailingIcon,
   disabled,
   type = 'button',
   className,
@@ -51,6 +61,10 @@ export function Button({
   ...props
 }: ButtonProps) {
   const isDisabled = disabled || isLoading
+  const iconSlotClasses = cn(
+    'inline-flex shrink-0 items-center justify-center [&>svg]:size-full',
+    ICON_SLOT_SIZE_CLASSES[size],
+  )
 
   return (
     <button
@@ -58,7 +72,8 @@ export function Button({
       disabled={isDisabled}
       aria-busy={isLoading || undefined}
       className={cn(
-        'inline-flex cursor-pointer items-center justify-center gap-2 rounded-full font-semibold transition-colors',
+        'inline-flex cursor-pointer items-center justify-center gap-2 rounded-full',
+        'transition-colors duration-150 ease-out',
         'focus-visible:shadow-focus-ring focus-visible:outline-none',
         'disabled:cursor-not-allowed',
         VARIANT_CLASSES[variant],
@@ -69,18 +84,22 @@ export function Button({
       {...props}
     >
       {isLoading ? (
-        <span
-          aria-hidden="true"
-          className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
-        />
+        <span aria-hidden="true" data-slot="spinner" className={iconSlotClasses}>
+          <span className="size-full animate-spin rounded-full border-2 border-current border-t-transparent" />
+        </span>
       ) : (
-        leftIcon && (
-          <span aria-hidden="true" className="inline-flex shrink-0 items-center">
-            {leftIcon}
+        leadingIcon && (
+          <span aria-hidden="true" data-slot="leading-icon" className={iconSlotClasses}>
+            {leadingIcon}
           </span>
         )
       )}
       <span>{children}</span>
+      {trailingIcon && (
+        <span aria-hidden="true" data-slot="trailing-icon" className={iconSlotClasses}>
+          {trailingIcon}
+        </span>
+      )}
     </button>
   )
 }

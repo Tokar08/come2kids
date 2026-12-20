@@ -135,7 +135,7 @@ export function ScanPanel({
           autoComplete="off"
           containerClassName="flex-1"
         />
-        <Button type="submit" variant="accent">
+        <Button type="submit" variant="primary">
           {manualSubmitLabel}
         </Button>
       </form>
