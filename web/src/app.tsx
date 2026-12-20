@@ -1,4 +1,5 @@
 import { BrowserRouter } from 'react-router-dom'
+import { AppErrorBoundary } from '@/components'
 import { AuthProvider, useAuth } from '@/context'
 import { AppRouter } from '@/routes'
 
@@ -37,10 +38,12 @@ function AppContent() {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <AppContent />
-      </AuthProvider>
-    </BrowserRouter>
+    <AppErrorBoundary>
+      <BrowserRouter>
+        <AuthProvider>
+          <AppContent />
+        </AuthProvider>
+      </BrowserRouter>
+    </AppErrorBoundary>
   )
 }
