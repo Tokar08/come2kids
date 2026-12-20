@@ -12,7 +12,13 @@
           "screen",
           "layer",
           "config",
-          "theme"
+          "theme",
+          "utility",
+          "source",
+          "variant",
+          "custom-variant",
+          "plugin",
+          "reference"
         ]
       }
     ],

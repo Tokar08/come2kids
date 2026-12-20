@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Search as SearchIcon } from 'lucide-react'
-import { Button, Input } from '@/components/ui'
+import { Input } from '@/components/form'
+import { Button } from '@/components/ui'
 
 export interface SearchProps {
   placeholder: string
