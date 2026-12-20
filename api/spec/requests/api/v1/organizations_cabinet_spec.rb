@@ -313,8 +313,9 @@ RSpec.describe 'Organization cabinet', type: :request do
   end
 
   describe 'malformed translations' do
-    it 'answers 422 for arrays on create and update' do
-      [ [ { uk: { name: 'X' } } ], { uk: [ { name: 'X' } ] }, { en: [ { name: 'X' } ] } ].each do |translations|
+    it 'answers 422 for arrays and scalars on create and update' do
+      [ [ { uk: { name: 'X' } } ], { uk: [ { name: 'X' } ] }, { en: [ { name: 'X' } ] },
+        'bad', { uk: 'bad' }, { en: 1 } ].each do |translations|
         put "/api/v1/organizations/#{organization.id}", params: { organization: { translations: translations } },
                                                         headers: auth_headers(owner), as: :json
         expect(response).to have_http_status(:unprocessable_content)
@@ -482,6 +483,26 @@ RSpec.describe 'Organization cabinet', type: :request do
     end
 
     before { Rails.cache.clear }
+
+    it 'detaches and busts the cache in the request, before the purge job runs' do
+      put_logo(owner, upload(png))
+      allow(Caching::Invalidator).to receive(:organization_changed!)
+
+      delete "/api/v1/organizations/#{organization.id}/logo", headers: auth_headers(owner)
+
+      expect(body.dig('data', 'logo_url')).to be_nil
+      expect(ActiveStorage::Attachment.where(record: organization, name: 'logo')).to be_empty
+      expect(Caching::Invalidator).to have_received(:organization_changed!).with(organization.slug).at_least(:once)
+    end
+
+    it 'busts the cache when the logo is attached' do
+      user = owner
+      allow(Caching::Invalidator).to receive(:organization_changed!)
+
+      put_logo(user, upload(png))
+
+      expect(Caching::Invalidator).to have_received(:organization_changed!).with(organization.slug).at_least(:once)
+    end
 
     it 'is busted when the logo is attached and removed' do
       expect(public_logo_url).to be_nil
