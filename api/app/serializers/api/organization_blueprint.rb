@@ -4,7 +4,9 @@ module Api
   class OrganizationBlueprint < Blueprinter::Base
     identifier :id
 
-    fields :slug, :city, :logo_url, :reviews_count
+    fields :slug, :city, :reviews_count
+
+    field(:logo_url) { |organization| Api::LogoUrl.for(organization) }
 
     field :average_rating do |organization|
       organization.average_rating&.to_f

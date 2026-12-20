@@ -13,7 +13,7 @@ module Api
           )
           payload = Caching::Store.fetch('organizations', 'index', cache_key, expires_in: 2.minutes) do
             organizations = Organization.publicly_visible
-                                        .includes(:organization_translations)
+                                        .includes(:organization_translations, logo_attachment: :blob)
 
             organizations = apply_search(organizations) if params[:search].present?
 

@@ -5,7 +5,23 @@ class OrganizationPolicy < ApplicationPolicy
     !user.company_members.joins(:role).exists?(roles: { key: 'owner' })
   end
 
+  def my?
+    user.present?
+  end
+
+  def show?
+    owner? || manager?
+  end
+
   def update?
+    owner?
+  end
+
+  def update_logo?
+    owner?
+  end
+
+  def destroy_logo?
     owner?
   end
 

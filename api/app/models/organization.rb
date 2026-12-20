@@ -31,6 +31,8 @@ class Organization < ApplicationRecord
 
   validates :slug, presence: true, uniqueness: { case_sensitive: false }
   validates :contact_email, presence: true
+  validates :phone, length: { maximum: 32 }
+  validates :city, length: { maximum: 100 }
   validates :status, inclusion: { in: STATUSES }
 
   after_commit :bust_domain_caches
