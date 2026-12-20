@@ -68,15 +68,15 @@ export function ImageTile({
           <span aria-hidden="true">⠿</span>
         </button>
         <Button
-          variant={isCover ? 'brand' : 'outline'}
-          size="sm"
+          variant={isCover ? 'brand' : 'secondary'}
+          size="m"
           aria-pressed={isCover}
           aria-describedby={altId}
           onClick={onToggleCover}
         >
           {coverLabel}
         </Button>
-        <Button variant="danger" size="sm" aria-describedby={altId} onClick={onDelete}>
+        <Button variant="danger" size="m" aria-describedby={altId} onClick={onDelete}>
           {deleteLabel}
         </Button>
       </div>

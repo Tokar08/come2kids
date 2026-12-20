@@ -41,7 +41,7 @@ export function TableRow({ title, values, columnKeys, actionLabel, onView }: Tab
       ))}
       <td className={TD_CLASSES}>
         {onView && (
-          <Button variant="ghost" size="sm" aria-describedby={titleId} onClick={onView}>
+          <Button variant="ghost" size="m" aria-describedby={titleId} onClick={onView}>
             {actionLabel}
           </Button>
         )}
