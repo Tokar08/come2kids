@@ -1,7 +1,7 @@
 import { renderHook, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useEvent } from '@/api/events/use-event'
-import { apiRequest } from '@/services'
+import { apiRequest } from '@/services/api-client'
 
 jest.mock('@/services/api-client', () => ({
   apiRequest: jest.fn(),
@@ -22,8 +22,9 @@ describe('useEvent', () => {
   const mockEvent = {
     id: 42,
     title: 'Test Event',
-    status: 'published',
-    start_at: '2026-06-15T10:00:00Z',
+    description: 'Description',
+    start_at: '2024-01-01T10:00:00Z',
+    status: 'active',
   }
 
   beforeEach(() => {
@@ -40,17 +41,15 @@ describe('useEvent', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
 
     expect(result.current.data).toEqual(mockEvent)
-    expect(mockedApiRequest).toHaveBeenCalledWith('/api/v1/events/42')
+    expect(mockedApiRequest).toHaveBeenCalledWith('/api/v1/events/42', expect.objectContaining({}))
   })
 
-  it('does not fetch when id is falsy', async () => {
+  it('does not fetch when id is falsy', () => {
     const { result } = renderHook(() => useEvent(0), {
       wrapper: createWrapper(),
     })
 
-    await new Promise((resolve) => setTimeout(resolve, 100))
-
-    expect(result.current.isLoading).toBe(false)
+    expect(result.current.fetchStatus).toBe('idle')
     expect(mockedApiRequest).not.toHaveBeenCalled()
   })
 })

@@ -15,9 +15,10 @@ export function useMySubscriptions(options: UseMySubscriptionsOptions = {}) {
 
   return useQuery({
     queryKey: queryKeys.subscriptions.list(filters),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<ResponseOf<'/api/v1/subscriptions/my', 'get'>>('/api/v1/subscriptions/my', {
         params: filters,
+        signal,
       }),
     enabled,
   })

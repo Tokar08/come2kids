@@ -27,9 +27,10 @@ export function useEvents(options: UseEventsOptions = {}) {
 
   return useQuery({
     queryKey: queryKeys.events.list(filters),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiRequest<ResponseOf<'/api/v1/events', 'get'>>('/api/v1/events', {
         params: filters,
+        signal,
       }),
     enabled,
   })

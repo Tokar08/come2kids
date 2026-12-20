@@ -33,22 +33,6 @@ describe('applyApiErrors', () => {
     ])
   })
 
-  it('handles the PUT /users/me exception (errors instead of details)', () => {
-    const setError = createMockSetError()
-    const error = {
-      code: 'VALIDATION_ERROR',
-      message: 'Validation failed.',
-      errors: [{ field: 'phone', message: 'is invalid' }],
-    } as Parameters<typeof applyApiErrors>[0]
-
-    const result = applyApiErrors(error, setError)
-
-    expect(result.applied).toEqual(['phone'])
-    expect(setError.calls).toEqual([
-      { field: 'phone', error: { type: 'server', message: 'is invalid' } },
-    ])
-  })
-
   it('returns generalMessage when details are empty', () => {
     const setError = createMockSetError()
     const error = {

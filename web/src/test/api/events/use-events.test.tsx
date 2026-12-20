@@ -1,7 +1,7 @@
 import { renderHook, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useEvents } from '@/api/events/use-events'
-import { apiRequest } from '@/services'
+import { apiRequest } from '@/services/api-client'
 
 jest.mock('@/services/api-client', () => ({
   apiRequest: jest.fn(),
@@ -20,8 +20,8 @@ function createWrapper() {
 
 describe('useEvents', () => {
   const mockResponse = {
-    data: [{ id: 1, title: 'Event 1', status: 'published', start_at: '2026-01-01T10:00:00Z' }],
-    pagination: { page: 1, pageSize: 20, totalCount: 1, totalPages: 1 },
+    data: [{ id: 1, title: 'Event 1' }],
+    pagination: { page: 1, pageSize: 20, total: 1, totalPages: 1 },
   }
 
   beforeEach(() => {
@@ -37,19 +37,22 @@ describe('useEvents', () => {
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
 
-    expect(mockedApiRequest).toHaveBeenCalledWith('/api/v1/events', {
-      params: {},
-    })
+    expect(mockedApiRequest).toHaveBeenCalledWith(
+      '/api/v1/events',
+      expect.objectContaining({
+        params: {},
+      }),
+    )
   })
 
   it('passes filters', async () => {
     mockedApiRequest.mockResolvedValueOnce(mockResponse)
 
     const filters = {
-      category_id: 5,
-      city: 'Kyiv',
       page: 2,
       pageSize: 10,
+      category_id: 5,
+      city: 'Kyiv',
     }
 
     const { result } = renderHook(() => useEvents(filters), {
@@ -58,17 +61,18 @@ describe('useEvents', () => {
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
 
-    expect(mockedApiRequest).toHaveBeenCalledWith('/api/v1/events', {
-      params: filters,
-    })
+    expect(mockedApiRequest).toHaveBeenCalledWith(
+      '/api/v1/events',
+      expect.objectContaining({
+        params: filters,
+      }),
+    )
   })
 
-  it('does not fetch when enabled is false', async () => {
+  it('does not fetch when enabled is false', () => {
     const { result } = renderHook(() => useEvents({ enabled: false }), { wrapper: createWrapper() })
 
-    await new Promise((resolve) => setTimeout(resolve, 100))
-
-    expect(result.current.isLoading).toBe(false)
+    expect(result.current.fetchStatus).toBe('idle')
     expect(mockedApiRequest).not.toHaveBeenCalled()
   })
 })

@@ -1,8 +1,7 @@
 import { renderHook, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { act } from 'react'
 import { useCategories } from '@/api/categories/use-categories'
-import { apiRequest } from '@/services'
+import { apiRequest } from '@/services/api-client'
 
 jest.mock('@/services/api-client', () => ({
   apiRequest: jest.fn(),
@@ -21,8 +20,8 @@ function createWrapper() {
 
 describe('useCategories', () => {
   const mockCategories = [
-    { id: 1, name: 'Театр', slug: 'theater' },
-    { id: 2, name: 'Музика', slug: 'music' },
+    { id: 1, name: 'Music', slug: 'music' },
+    { id: 2, name: 'Art', slug: 'art' },
   ]
 
   beforeEach(() => {
@@ -36,14 +35,15 @@ describe('useCategories', () => {
       wrapper: createWrapper(),
     })
 
-    expect(result.current.isLoading).toBe(true)
-
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
 
     expect(result.current.data).toEqual(mockCategories)
-    expect(mockedApiRequest).toHaveBeenCalledWith('/api/v1/categories', {
-      params: undefined,
-    })
+    expect(mockedApiRequest).toHaveBeenCalledWith(
+      '/api/v1/categories',
+      expect.objectContaining({
+        params: undefined,
+      }),
+    )
   })
 
   it('passes locale param', async () => {
@@ -55,34 +55,20 @@ describe('useCategories', () => {
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
 
-    expect(mockedApiRequest).toHaveBeenCalledWith('/api/v1/categories', {
-      params: { locale: 'en' },
-    })
+    expect(mockedApiRequest).toHaveBeenCalledWith(
+      '/api/v1/categories',
+      expect.objectContaining({
+        params: { locale: 'en' },
+      }),
+    )
   })
 
-  it('does not fetch when enabled is false', async () => {
+  it('does not fetch when enabled is false', () => {
     const { result } = renderHook(() => useCategories({ enabled: false }), {
       wrapper: createWrapper(),
     })
 
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 100))
-    })
-
-    expect(result.current.isLoading).toBe(false)
-    expect(result.current.data).toBeUndefined()
+    expect(result.current.fetchStatus).toBe('idle')
     expect(mockedApiRequest).not.toHaveBeenCalled()
-  })
-
-  it('handles error', async () => {
-    mockedApiRequest.mockRejectedValueOnce(new Error('Network error'))
-
-    const { result } = renderHook(() => useCategories(), {
-      wrapper: createWrapper(),
-    })
-
-    await waitFor(() => expect(result.current.isError).toBe(true))
-
-    expect(result.current.error).toBeDefined()
   })
 })

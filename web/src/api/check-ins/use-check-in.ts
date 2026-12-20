@@ -1,6 +1,8 @@
 import { useMutation } from '@tanstack/react-query'
 import { apiRequest } from '@/services/api-client'
 
+// TODO: Replace with ResponseOf<'/api/v1/organizations/{org_id}/events/{event_id}/check_ins', 'post'>
+// once rswag specs describe the response body. Track: https://github.com/UA-5382-Ruby/come2kids/issues/109
 export interface CheckInRequest {
   qr_token: string
 }
