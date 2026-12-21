@@ -23,6 +23,8 @@ import { i18n } from '@/i18n'
 import { ApiRequestError, resendConfirmation } from '@/services'
 import { useDocumentTitle } from '@/utils/use-document-title'
 
+import type { BlockedLocationState } from './blocked-page'
+
 const loginSchema = z.object({
   email: emailSchema,
   password: z
@@ -96,13 +98,15 @@ export function LoginPage() {
             (detail) => detail.field === 'block_reason',
           )?.message
 
+          const blockedState: BlockedLocationState = {
+            appealToken: error.appealToken,
+            appealTokenExpiresIn: error.appealTokenExpiresIn,
+            blockReason,
+          }
+
           navigate('/blocked', {
             replace: true,
-            state: {
-              appealToken: error.appealToken,
-              appealTokenExpiresIn: error.appealTokenExpiresIn,
-              blockReason,
-            },
+            state: blockedState,
           })
           return
         }
