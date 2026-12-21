@@ -27,6 +27,8 @@ export class ApiRequestError extends Error {
   readonly code: string
   readonly details: ApiError['details']
   readonly errors: ApiError['errors']
+  readonly appealToken: ApiError['appeal_token']
+  readonly appealTokenExpiresIn: ApiError['appeal_token_expires_in']
 
   constructor(status: number, payload: ApiError) {
     super(payload.message)
@@ -35,6 +37,8 @@ export class ApiRequestError extends Error {
     this.code = payload.code
     this.details = payload.details
     this.errors = payload.errors
+    this.appealToken = payload.appeal_token
+    this.appealTokenExpiresIn = payload.appeal_token_expires_in
   }
 }
 

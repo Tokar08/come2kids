@@ -15,6 +15,8 @@ export interface ApiError {
   message: string
   details?: ApiErrorDetail[]
   errors?: string[]
+  appeal_token?: string
+  appeal_token_expires_in?: number
 }
 
 export type TicketStatus = 'valid' | 'used' | 'cancelled'

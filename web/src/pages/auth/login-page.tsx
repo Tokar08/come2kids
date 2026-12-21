@@ -1,10 +1,13 @@
+import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { Link as RouterLink } from 'react-router-dom'
+import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import { z } from 'zod'
 
 import {
+  Alert,
+  applyApiErrors,
   AuthCard,
   Button,
   emailSchema,
@@ -16,8 +19,9 @@ import {
   PasswordInput,
 } from '@/components'
 import { useAuth } from '@/context'
-import { useDocumentTitle } from '@/utils/use-document-title'
 import { i18n } from '@/i18n'
+import { ApiRequestError, resendConfirmation } from '@/services'
+import { useDocumentTitle } from '@/utils/use-document-title'
 
 const loginSchema = z.object({
   email: emailSchema,
@@ -28,9 +32,22 @@ const loginSchema = z.object({
 
 type LoginFormValues = z.infer<typeof loginSchema>
 
+type LoginErrorState =
+  | { type: 'invalid_credentials' }
+  | { type: 'email_not_confirmed'; email: string }
+  | { type: 'too_many_requests' }
+  | { type: 'generic'; message?: string }
+
+type ResendStatus = 'idle' | 'sending' | 'sent' | 'error'
+
 export function LoginPage() {
   const { t } = useTranslation('auth')
   const { login } = useAuth()
+  const navigate = useNavigate()
+
+  const [loginError, setLoginError] = useState<LoginErrorState | null>(null)
+  const [resendStatus, setResendStatus] = useState<ResendStatus>('idle')
+  const [resendErrorMessage, setResendErrorMessage] = useState<string | null>(null)
 
   useDocumentTitle(t('login.pageTitle'))
 
@@ -44,18 +61,154 @@ export function LoginPage() {
 
   const {
     register,
+    setError,
     formState: { errors, isSubmitting },
   } = form
 
   const handleSubmit = async (values: LoginFormValues) => {
-    await login(values)
+    setLoginError(null)
+    setResendStatus('idle')
+    setResendErrorMessage(null)
+
+    try {
+      await login(values)
+    } catch (error: unknown) {
+      if (error instanceof ApiRequestError) {
+        if (error.status === 401 || error.code === 'INVALID_CREDENTIALS') {
+          setLoginError({ type: 'invalid_credentials' })
+          setError('email', { type: 'server', message: t('login.errors.checkEmail') })
+          setError('password', { type: 'server', message: t('login.errors.checkPassword') })
+          return
+        }
+
+        if (error.status === 403 && error.code === 'EMAIL_NOT_CONFIRMED') {
+          setLoginError({ type: 'email_not_confirmed', email: values.email })
+          return
+        }
+
+        if (error.status === 403 && error.code === 'USER_BLOCKED') {
+          const blockReason = error.details?.find(
+            (detail) => detail.field === 'block_reason',
+          )?.message
+
+          navigate('/blocked', {
+            replace: true,
+            state: {
+              appealToken: error.appealToken,
+              appealTokenExpiresIn: error.appealTokenExpiresIn,
+              blockReason,
+            },
+          })
+          return
+        }
+
+        if (error.status === 429 || error.code === 'TOO_MANY_REQUESTS') {
+          setLoginError({ type: 'too_many_requests' })
+          return
+        }
+
+        if (error.status === 422) {
+          const generalMessage = applyApiErrors(error, setError)
+          if (generalMessage) {
+            setLoginError({ type: 'generic', message: generalMessage })
+          }
+          return
+        }
+      }
+
+      setLoginError({ type: 'generic' })
+    }
+  }
+
+  const handleResendConfirmation = async (email: string) => {
+    if (resendStatus === 'sending') return
+
+    setResendStatus('sending')
+    setResendErrorMessage(null)
+
+    try {
+      await resendConfirmation(email)
+      setResendStatus('sent')
+    } catch (error: unknown) {
+      setResendStatus('error')
+      if (error instanceof ApiRequestError && error.status === 429) {
+        setResendErrorMessage(t('login.errors.tooManyRequestsDescription'))
+      } else {
+        setResendErrorMessage(t('login.errors.resendError'))
+      }
+    }
+  }
+
+  const renderAlert = () => {
+    if (!loginError) return null
+
+    if (loginError.type === 'invalid_credentials') {
+      return (
+        <Alert tone="danger" title={t('login.errors.invalidCredentialsTitle')}>
+          {t('login.errors.invalidCredentialsDescription')}
+        </Alert>
+      )
+    }
+
+    if (loginError.type === 'email_not_confirmed') {
+      return (
+        <Alert
+          tone="accent"
+          title={t('login.errors.emailNotConfirmedTitle')}
+          action={
+            <div className="mt-1 flex flex-col items-start gap-1">
+              {resendStatus === 'sent' ? (
+                <p className="typo-body-s text-text-success">
+                  {t('login.errors.resendSuccess', { email: loginError.email })}
+                </p>
+              ) : (
+                <Link
+                  as="button"
+                  type="button"
+                  arrow={resendStatus !== 'sending'}
+                  disabled={resendStatus === 'sending'}
+                  onClick={() => void handleResendConfirmation(loginError.email)}
+                  className="cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {resendStatus === 'sending'
+                    ? t('login.errors.resendingConfirmation')
+                    : t('login.errors.resendConfirmation')}
+                </Link>
+              )}
+
+              {resendStatus === 'error' && resendErrorMessage && (
+                <p role="alert" className="typo-body-s text-text-danger">
+                  {resendErrorMessage}
+                </p>
+              )}
+            </div>
+          }
+        >
+          {t('login.errors.emailNotConfirmedDescription', { email: loginError.email })}
+        </Alert>
+      )
+    }
+
+    if (loginError.type === 'too_many_requests') {
+      return (
+        <Alert tone="danger" title={t('login.errors.tooManyRequestsTitle')}>
+          {t('login.errors.tooManyRequestsDescription')}
+        </Alert>
+      )
+    }
+
+    return (
+      <Alert tone="danger" title={t('login.errors.genericTitle')}>
+        {loginError.message ?? t('serverError', { ns: 'validation' })}
+      </Alert>
+    )
   }
 
   return (
     <div className="px-4 py-12 sm:py-16">
       <AuthCard
         title={t('login.title')}
-        subtitle={t('login.subtitle')}
+        subtitle={loginError ? undefined : t('login.subtitle')}
         footer={
           <>
             {t('login.noAccount')}{' '}
@@ -65,7 +218,15 @@ export function LoginPage() {
           </>
         }
       >
-        <Form form={form} onSubmit={handleSubmit} className="gap-6">
+        {renderAlert()}
+
+        <Form
+          form={form}
+          onSubmit={handleSubmit}
+          handleApiErrors={false}
+          showRootError={false}
+          className="gap-6"
+        >
           <Input
             label={t('login.emailLabel')}
             type="email"
