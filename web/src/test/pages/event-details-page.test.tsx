@@ -352,7 +352,7 @@ describe('EventDetailsPage', () => {
 
     expect(screen.getByText(s.finishedCardTitle)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: s.purchaseLabel })).not.toBeInTheDocument()
-    expect(screen.getByText(s.finishedNote)).toBeInTheDocument()
+    expect(screen.getByText(/valid або used|valid or used/)).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: s.leaveReviewLabel })).toHaveLength(2)
   })
 

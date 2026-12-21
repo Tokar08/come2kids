@@ -490,6 +490,7 @@ function EventDetailsView({ id }: { id: string }) {
           {strings.leaveReviewLabel}
         </span>
       </Button>
+      <p className="text-xs text-ink-400">{strings.finishedNote}</p>
     </section>
   )
 
