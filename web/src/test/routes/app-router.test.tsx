@@ -19,8 +19,8 @@ jest.mock('@/services/moderation-service', () => {
   }
 })
 
-jest.mock('@/pages/home-page', () => ({
-  HomePage: () => <div>Home Page</div>,
+jest.mock('@/pages/events-catalog-page', () => ({
+  EventsCatalogPage: () => <div>Events Catalog</div>,
 }))
 
 const regularUser: AuthUser = {
@@ -87,7 +87,7 @@ describe('AppRouter', () => {
 
   it('redirects authenticated user from guest route to home', () => {
     renderWithRouter('/login', regularUser)
-    expect(screen.getByText('Home Page')).toBeInTheDocument()
+    expect(screen.getByText('Events Catalog')).toBeInTheDocument()
   })
 
   it('redirects /account to /account/profile for authenticated user', () => {
@@ -127,7 +127,7 @@ describe('AppRouter', () => {
 
   it('redirects regular user from moderation route to home', () => {
     renderWithRouter('/moderation/logs', regularUser)
-    expect(screen.getByText('Home Page')).toBeInTheDocument()
+    expect(screen.getByText('Events Catalog')).toBeInTheDocument()
   })
 
   it('redirects /moderation to /moderation/organizations for moderator', () => {

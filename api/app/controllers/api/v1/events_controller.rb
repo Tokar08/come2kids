@@ -17,7 +17,7 @@ module Api
         cache_key = index_cache_key
         payload = Caching::Store.fetch('events', 'index', cache_key, expires_in: 45.seconds) do
           records, pagination = paginate_collection(
-            Events::CatalogQuery.call(params, locale: requested_locale),
+            Events::CatalogQuery.call(params, locale: requested_locale, upcoming: true),
             sortable: SORTABLE,
             filterable: FILTERABLE,
             default_sort: 'date'
@@ -49,11 +49,15 @@ module Api
           [
             requested_locale,
             params[:page],
-            params[:per_page],
+            params[:pageSize],
             params[:sort],
+            params[:direction],
             params[:category_id],
             params[:city],
             params[:organization_id],
+            params[:location_type],
+            params[:date_from],
+            params[:date_to],
             params[:q]
           ].map(&:to_s).join('|')
         )
