@@ -1,9 +1,11 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
+import { auth as enAuth } from './locales/en/auth'
 import { common as enCommon } from './locales/en/common'
 import { moderation as enModeration } from './locales/en/moderation'
 import { status as enStatus } from './locales/en/status'
 import { validation as enValidation } from './locales/en/validation'
+import { auth as ukAuth } from './locales/uk/auth'
 import { common as ukCommon } from './locales/uk/common'
 import { moderation as ukModeration } from './locales/uk/moderation'
 import { status as ukStatus } from './locales/uk/status'
@@ -14,12 +16,14 @@ export const DEFAULT_NS = 'common' as const
 
 export const resources = {
   uk: {
+    auth: ukAuth,
     common: ukCommon,
     moderation: ukModeration,
     status: ukStatus,
     validation: ukValidation,
   },
   en: {
+    auth: enAuth,
     common: enCommon,
     moderation: enModeration,
     status: enStatus,
@@ -34,7 +38,7 @@ if (!i18n.isInitialized) {
     fallbackLng: DEFAULT_LOCALE,
     supportedLngs: ['uk', 'en'],
     defaultNS: DEFAULT_NS,
-    ns: ['common', 'moderation', 'status', 'validation'],
+    ns: ['auth', 'common', 'moderation', 'status', 'validation'],
     initAsync: false,
     interpolation: {
       escapeValue: false,

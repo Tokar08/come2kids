@@ -102,7 +102,7 @@ describe('AppRouter', () => {
 
   it('redirects user without organization membership from cabinet routes to home', async () => {
     renderWithRouter('/org/events/new', regularUser)
-    expect(await screen.findByText('Home Page')).toBeInTheDocument()
+    expect(await screen.findByText('Events Catalog')).toBeInTheDocument()
   })
 
   it('allows organization member to visit organization cabinet routes', async () => {
