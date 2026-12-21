@@ -8,96 +8,100 @@ export interface RatingStarsProps {
   label: string
   size?: number
   interactive?: boolean
-  onChange?: (next: number) => void
+  onChange?: (value: number) => void
   optionLabel?: (star: number) => string
   className?: string
 }
 
-const STAR_COUNT = 5
+const STARS = [1, 2, 3, 4, 5]
 
 export function RatingStars({
   value,
   label,
-  size = 20,
+  size = 16,
   interactive = false,
   onChange,
   optionLabel,
   className,
 }: RatingStarsProps) {
-  const buttonRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const refs = useRef<Record<number, HTMLButtonElement | null>>({})
 
-  if (!interactive) {
-    const rounded = Math.round(value)
+  function move(next: number) {
+    const clamped = Math.min(5, Math.max(1, next))
+    onChange?.(clamped)
+    refs.current[clamped]?.focus()
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    const current = Number((event.target as HTMLElement).getAttribute('data-star')) || value || 1
+    if (event.key === 'ArrowRight' || event.key === 'ArrowUp') {
+      event.preventDefault()
+      move(current + 1)
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') {
+      event.preventDefault()
+      move(current - 1)
+    } else if (event.key === 'Home') {
+      event.preventDefault()
+      move(1)
+    } else if (event.key === 'End') {
+      event.preventDefault()
+      move(5)
+    }
+  }
+
+  if (interactive) {
     return (
-      <span
-        role="img"
+      <div
+        role="radiogroup"
         aria-label={label}
-        className={cn('inline-flex items-center gap-0.5', className)}
+        onKeyDown={handleKeyDown}
+        className={cn('inline-flex items-center gap-1', className)}
       >
-        {Array.from({ length: STAR_COUNT }, (_, index) => (
-          <Star
-            key={index}
-            size={size}
-            strokeWidth={2}
-            aria-hidden="true"
-            fill={index < rounded ? 'currentColor' : 'none'}
-            className={index < rounded ? 'text-ink-900' : 'text-ink-200'}
-          />
-        ))}
-      </span>
-    )
-  }
-
-  const activeStar = value >= 1 && value <= STAR_COUNT ? value : 1
-
-  function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, star: number) {
-    let next: number | null = null
-    if (event.key === 'ArrowRight' || event.key === 'ArrowUp') next = Math.min(STAR_COUNT, star + 1)
-    if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') next = Math.max(1, star - 1)
-    if (event.key === 'Home') next = 1
-    if (event.key === 'End') next = STAR_COUNT
-    if (next === null) return
-    event.preventDefault()
-    onChange?.(next)
-    buttonRefs.current[next - 1]?.focus()
-  }
-
-  return (
-    <span
-      role="radiogroup"
-      aria-label={label}
-      className={cn('inline-flex items-center gap-0.5', className)}
-    >
-      {Array.from({ length: STAR_COUNT }, (_, index) => {
-        const star = index + 1
-        const filled = star <= value
-        return (
+        {STARS.map((star) => (
           <button
             key={star}
             ref={(node) => {
-              buttonRefs.current[index] = node
+              refs.current[star] = node
             }}
             type="button"
             role="radio"
-            aria-checked={star === value}
+            data-star={star}
+            aria-checked={value === star}
             aria-label={optionLabel ? optionLabel(star) : `${star}`}
-            tabIndex={star === activeStar ? 0 : -1}
+            tabIndex={value === star ? 0 : -1}
             onClick={() => onChange?.(star)}
-            onKeyDown={(event) => handleKeyDown(event, star)}
-            className={cn(
-              'cursor-pointer rounded-full transition-colors focus-visible:shadow-focus-ring focus-visible:outline-none',
-              filled ? 'text-ink-900' : 'text-ink-200 hover:text-ink-400',
-            )}
+            className="cursor-pointer rounded-full p-0.5 transition-colors focus-visible:shadow-focus-ring focus-visible:outline-none"
           >
             <Star
               size={size}
               strokeWidth={2}
               aria-hidden="true"
-              fill={filled ? 'currentColor' : 'none'}
+              className={star <= value ? 'text-accent' : 'text-ink-200'}
+              fill={star <= value ? 'currentColor' : 'none'}
             />
           </button>
-        )
-      })}
+        ))}
+      </div>
+    )
+  }
+
+  const rounded = Math.round(value)
+  return (
+    <span
+      role="img"
+      aria-label={label}
+      className={cn('inline-flex items-center gap-0.5', className)}
+    >
+      {STARS.map((star) => (
+        <Star
+          key={star}
+          size={size}
+          strokeWidth={2}
+          aria-hidden="true"
+          className={star <= rounded ? 'text-accent' : 'text-ink-200'}
+          fill={star <= rounded ? 'currentColor' : 'none'}
+        />
+      ))}
     </span>
   )
 }

@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { EventQuestionCard } from '@/components'
 
 const baseProps = {
+  initials: 'І',
   authorName: 'Іван Петренко',
   dateText: '12 грудня 2026',
   text: 'Чи є паркування біля театру?',
@@ -22,6 +23,7 @@ describe('EventQuestionCard', () => {
       <EventQuestionCard
         {...baseProps}
         answer={{
+          authorName: 'Студія «лина»',
           text: 'Так, є безкоштовне паркування.',
           dateText: '13 грудня 2026',
           badgeLabel: 'Організатор',
@@ -30,8 +32,8 @@ describe('EventQuestionCard', () => {
     )
 
     const badge = screen.getByText('Організатор')
-    expect(badge).toHaveClass('bg-brand')
-    expect(badge.parentElement).toHaveClass('border-l-4', 'border-brand')
+    expect(badge).toHaveClass('bg-brand-subtle')
+    expect(badge.parentElement?.parentElement).toHaveClass('border-l-4', 'border-brand')
     expect(screen.getByText('Так, є безкоштовне паркування.')).toBeInTheDocument()
     expect(screen.getByText('13 грудня 2026')).toBeInTheDocument()
   })

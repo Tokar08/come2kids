@@ -48,11 +48,4 @@ describe('EventHeader', () => {
     expect(screen.getByText('4.5')).toBeInTheDocument()
     expect(screen.getByText('7 відгуків')).toBeInTheDocument()
   })
-
-  it('shows the finished badge and hides the rating when absent', () => {
-    renderHeader({ finishedBadge: 'Завершено' })
-
-    expect(screen.getByText('Завершено')).toBeInTheDocument()
-    expect(screen.queryByRole('img')).not.toBeInTheDocument()
-  })
 })

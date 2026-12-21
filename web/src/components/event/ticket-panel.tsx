@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import type { KeyboardEvent } from 'react'
+import { Clock, Ticket } from 'lucide-react'
 import { QuantityStepper } from '@/components/form'
 import { Button } from '@/components/ui'
 import { cn } from '@/utils'
@@ -10,6 +11,7 @@ export interface TicketPanelOption {
   name: string
   metaText: string
   priceText: string
+  priceNote?: string | null
   soldOut: boolean
 }
 
@@ -32,6 +34,9 @@ export interface TicketPanelProps {
   onPurchase: () => void
   purchaseDisabled: boolean
   purchaseBusy?: boolean
+  panelDisabled?: boolean
+  soldOutAlertTitle?: string | null
+  soldOutAlertText?: string | null
   disabledNote?: string | null
   reserveNote: string
   soldOutLabel: string
@@ -57,6 +62,9 @@ export function TicketPanel({
   onPurchase,
   purchaseDisabled,
   purchaseBusy = false,
+  panelDisabled = false,
+  soldOutAlertTitle,
+  soldOutAlertText,
   disabledNote,
   reserveNote,
   soldOutLabel,
@@ -82,12 +90,25 @@ export function TicketPanel({
   return (
     <section
       className={cn(
-        'flex flex-col gap-4 rounded-lg bg-surface-raised p-5 shadow-elevation-1',
+        'flex flex-col gap-4 rounded-xl border-2 border-ink-900 bg-surface-raised p-5',
         className,
       )}
     >
       <h2 className="typo-h4 text-ink-900">{title}</h2>
-
+      {soldOutAlertTitle && soldOutAlertText && (
+        <div className="flex items-start gap-3 rounded-lg bg-accent-subtle p-4">
+          <Clock
+            size={20}
+            strokeWidth={2}
+            aria-hidden="true"
+            className="mt-0.5 shrink-0 text-accent"
+          />
+          <span className="flex flex-col gap-1">
+            <span className="text-sm font-bold text-ink-900">{soldOutAlertTitle}</span>
+            <span className="text-xs text-ink-600">{soldOutAlertText}</span>
+          </span>
+        </div>
+      )}
       {options.length > 0 && (
         <div
           role="radiogroup"
@@ -104,6 +125,7 @@ export function TicketPanel({
               name={option.name}
               metaText={option.metaText}
               priceText={option.priceText}
+              priceNote={option.priceNote}
               selected={option.id === selectedId}
               soldOut={option.soldOut}
               soldOutLabel={soldOutLabel}
@@ -113,8 +135,13 @@ export function TicketPanel({
           ))}
         </div>
       )}
-
-      <div className="flex items-center justify-between gap-3">
+      <div
+        aria-disabled={panelDisabled}
+        className={cn(
+          'flex items-center justify-between gap-3',
+          panelDisabled && 'pointer-events-none opacity-50',
+        )}
+      >
         <span className="text-sm font-semibold text-ink-900">{quantityLabel}</span>
         <QuantityStepper
           value={quantity}
@@ -126,22 +153,28 @@ export function TicketPanel({
           increaseLabel={increaseLabel}
         />
       </div>
-
       <div className="flex items-center justify-between gap-3">
         <span className="text-sm font-semibold text-ink-900">{totalLabel}</span>
         <span className="font-heading text-xl font-bold text-ink-900">{totalText}</span>
       </div>
-
       <Button
         variant="primary"
         fullWidth
         onClick={onPurchase}
         disabled={purchaseDisabled}
         isLoading={purchaseBusy}
+        className="!h-11 !text-base"
       >
-        {purchaseLabel}
+        <span className="inline-flex w-full items-center justify-center gap-2 leading-none align-middle">
+          <Ticket
+            size={16}
+            strokeWidth={2}
+            aria-hidden="true"
+            className="shrink-0 -translate-y-[0.5px]"
+          />
+          {purchaseLabel}
+        </span>
       </Button>
-
       {disabledNote && <p className="text-xs font-medium text-ink-600">{disabledNote}</p>}
       <p className="text-xs text-ink-400">{reserveNote}</p>
     </section>

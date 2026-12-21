@@ -242,6 +242,14 @@ export const eventStrings: LocaleMap<{
   ticketsTitle: string
   ticketGroupLabel: string
   soldOutBadge: string
+  soldOutAlertTitle: string
+  soldOutPurchaseLabel: string
+  finishedCardTitle: string
+  finishedCardText: string
+  reviewsEmptyTitle: string
+  questionsEmptyTitle: string
+  organizerOverline: string
+  soldOutMeta: (sold: number, total: number) => string
   soldOutNote: string
   finishedBadge: string
   finishedNote: string
@@ -285,6 +293,14 @@ export const eventStrings: LocaleMap<{
   metroPrefix: string
 }> = {
   uk: {
+    soldOutAlertTitle: 'Усі квитки розпродано',
+    soldOutPurchaseLabel: 'Квитки розпродано',
+    finishedCardTitle: 'Подія завершилась',
+    finishedCardText: 'Поділіться враженнями — відгук допоможе іншим батькам.',
+    reviewsEmptyTitle: 'Ще немає відгуків',
+    questionsEmptyTitle: 'Ще немає питань',
+    organizerOverline: 'Організатор',
+    soldOutMeta: (sold, total) => `Продано ${sold} з ${total}`,
     backLabel: 'Назад до каталогу',
     backHref: '/events',
     chipOnline: 'Онлайн',
@@ -300,13 +316,13 @@ export const eventStrings: LocaleMap<{
       return `${hours} год ${rest} хв`
     },
     reviewsTitle: 'Відгуки',
-    reviewsEmpty: 'Поки що немає відгуків. Будьте першими!',
+    reviewsEmpty: 'Відгук можуть залишити учасники після завершення події.',
     leaveReviewLabel: 'Залишити відгук',
     showMoreReviewsLabel: 'Показати ще відгуки',
     questionsTitle: 'Питання організатору',
-    questionsEmpty: 'Поки що немає питань. Поставте перше!',
+    questionsEmpty: 'Поставте перше — організатор отримає сповіщення.',
     questionFormTitle: 'Ваше питання',
-    questionPlaceholder: 'Напишіть ваше питання…',
+    questionPlaceholder: 'Напишіть, що хочете уточнити...',
     questionErrorText: 'Не вдалося надіслати питання. Спробуйте ще раз.',
     sendQuestionLabel: 'Надіслати питання',
     organizerBadge: 'Організатор',
@@ -314,9 +330,9 @@ export const eventStrings: LocaleMap<{
     ticketsTitle: 'Квитки',
     ticketGroupLabel: 'Типи квитків',
     soldOutBadge: 'Розпродано',
-    soldOutNote: 'Усі квитки розпродано.',
+    soldOutNote: 'Стежте за подією — повідомимо, якщо зʼявляться місця.',
     finishedBadge: 'Завершено',
-    finishedNote: 'Подія завершена. Придбання квитків недоступне.',
+    finishedNote: 'Доступно учасникам із квитком (valid або used).',
     quantityLabel: 'Кількість',
     decreaseLabel: 'Зменшити кількість',
     increaseLabel: 'Збільшити кількість',
@@ -324,7 +340,7 @@ export const eventStrings: LocaleMap<{
     totalEmpty: '—',
     purchaseLabel: 'Придбати квитки',
     purchaseErrorText: 'Не вдалося створити резервацію. Спробуйте ще раз.',
-    reserveNote: 'Квитки резервуються на 15 хвилин до оплати.',
+    reserveNote: 'Після оформлення квитки резервуються на 15 хвилин.',
     reservationSuccessTitle: 'Резервацію створено',
     reservationSuccess: (id) => `Резервація №${id} очікує на оплату протягом 15 хвилин.`,
     followOrganizerLabel: 'Стежити за організатором',
@@ -351,12 +367,20 @@ export const eventStrings: LocaleMap<{
     eventsCount: (count) => `${count} ${pluralUk(count, ['подія', 'події', 'подій'])}`,
     remaining: (count) => `Залишилось: ${count}`,
     saleDeadline: (date) => `Продаж до ${date}`,
-    perTicket: '/ за квиток',
+    perTicket: 'за квиток',
     freePrice: 'Безкоштовно',
     uahLabel: 'грн',
     metroPrefix: 'м.',
   },
   en: {
+    soldOutAlertTitle: 'All tickets are sold out',
+    soldOutPurchaseLabel: 'Tickets sold out',
+    finishedCardTitle: 'The event has finished',
+    finishedCardText: 'Share your experience — a review helps other parents.',
+    reviewsEmptyTitle: 'No reviews yet',
+    questionsEmptyTitle: 'No questions yet',
+    organizerOverline: 'Organizer',
+    soldOutMeta: (sold, total) => `Sold ${sold} of ${total}`,
     backLabel: 'Back to catalog',
     backHref: '/events',
     chipOnline: 'Online',
@@ -372,13 +396,13 @@ export const eventStrings: LocaleMap<{
       return `${hours} h ${rest} min`
     },
     reviewsTitle: 'Reviews',
-    reviewsEmpty: 'No reviews yet. Be the first!',
+    reviewsEmpty: 'Only participants can leave a review after the event finishes.',
     leaveReviewLabel: 'Leave a review',
     showMoreReviewsLabel: 'Show more reviews',
     questionsTitle: 'Questions to the organizer',
-    questionsEmpty: 'No questions yet. Ask the first one!',
+    questionsEmpty: 'Ask the first one — the organizer will be notified.',
     questionFormTitle: 'Your question',
-    questionPlaceholder: 'Write your question…',
+    questionPlaceholder: 'Write what you want to clarify...',
     questionErrorText: 'Failed to send the question. Please try again.',
     sendQuestionLabel: 'Send question',
     organizerBadge: 'Organizer',
@@ -386,9 +410,9 @@ export const eventStrings: LocaleMap<{
     ticketsTitle: 'Tickets',
     ticketGroupLabel: 'Ticket types',
     soldOutBadge: 'Sold out',
-    soldOutNote: 'All tickets are sold out.',
+    soldOutNote: 'Follow the event — we will notify you if seats appear.',
     finishedBadge: 'Finished',
-    finishedNote: 'The event has finished. Ticket purchase is unavailable.',
+    finishedNote: 'Available to participants with a ticket (valid or used).',
     quantityLabel: 'Quantity',
     decreaseLabel: 'Decrease quantity',
     increaseLabel: 'Increase quantity',
@@ -396,7 +420,7 @@ export const eventStrings: LocaleMap<{
     totalEmpty: '—',
     purchaseLabel: 'Buy tickets',
     purchaseErrorText: 'Failed to create the reservation. Please try again.',
-    reserveNote: 'Tickets are reserved for 15 minutes pending payment.',
+    reserveNote: 'After checkout, tickets are reserved for 15 minutes.',
     reservationSuccessTitle: 'Reservation created',
     reservationSuccess: (id) => `Reservation #${id} awaits payment for 15 minutes.`,
     followOrganizerLabel: 'Follow organizer',
@@ -423,7 +447,7 @@ export const eventStrings: LocaleMap<{
     eventsCount: (count) => `${count} ${pluralEn(count, 'event', 'events')}`,
     remaining: (count) => `Left: ${count}`,
     saleDeadline: (date) => `Sales until ${date}`,
-    perTicket: '/ per ticket',
+    perTicket: 'per ticket',
     freePrice: 'Free',
     uahLabel: 'UAH',
     metroPrefix: 'm.',
