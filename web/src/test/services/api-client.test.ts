@@ -176,4 +176,33 @@ describe('apiClient', () => {
     await expect(request).rejects.toBeInstanceOf(ApiRequestError)
     await expect(request).rejects.toMatchObject({ status: 0, code: 'UNKNOWN' })
   })
+
+  it('preserves appeal token fields on 403 USER_BLOCKED responses', async () => {
+    const details = [{ field: 'block_reason', message: 'Violation of terms' }]
+    reply = {
+      status: 403,
+      data: {
+        code: 'USER_BLOCKED',
+        message: 'Account is blocked',
+        details,
+        appeal_token: 'appeal-jwt-token',
+        appeal_token_expires_in: 1800,
+      },
+    }
+
+    const request = apiRequest('/api/v1/auth/login', {
+      method: 'POST',
+      data: { email: 'blocked@example.com', password: 'password123' },
+      skipAuthRedirect: true,
+    })
+
+    await expect(request).rejects.toBeInstanceOf(ApiRequestError)
+    await expect(request).rejects.toMatchObject({
+      status: 403,
+      code: 'USER_BLOCKED',
+      details,
+      appealToken: 'appeal-jwt-token',
+      appealTokenExpiresIn: 1800,
+    })
+  })
 })
