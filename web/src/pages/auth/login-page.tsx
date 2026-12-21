@@ -273,10 +273,10 @@ export function LoginPage() {
           <Input
             label={t('login.emailLabel')}
             type="email"
-            autoComplete="email"
+            autoComplete="username"
             placeholder={t('login.emailPlaceholder')}
             leftIcon={<MailIcon />}
-            disabled={isSubmitting}
+            readOnly={isSubmitting}
             error={emailError}
             {...register('email')}
           />
@@ -284,8 +284,9 @@ export function LoginPage() {
           <PasswordInput
             label={t('login.passwordLabel')}
             autoComplete="current-password"
-            placeholder={t('login.passwordPlaceholder')}
-            disabled={isSubmitting}
+            readOnly={isSubmitting}
+            showPasswordLabel={t('login.showPassword')}
+            hidePasswordLabel={t('login.hidePassword')}
             error={passwordError}
             {...register('password')}
           />

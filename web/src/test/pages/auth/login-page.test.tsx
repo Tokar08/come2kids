@@ -73,6 +73,9 @@ describe('LoginPage', () => {
     expect(screen.getByText('Раді бачити вас знову!')).toBeInTheDocument()
     expect(screen.getByLabelText('Email')).toBeInTheDocument()
     expect(screen.getByLabelText('Пароль')).toBeInTheDocument()
+    expect(screen.getByLabelText('Email')).toHaveAttribute('autocomplete', 'username')
+    expect(screen.getByLabelText('Пароль')).not.toHaveAttribute('placeholder')
+    expect(screen.getByRole('button', { name: 'Показати пароль' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Забули пароль?' })).toHaveAttribute(
       'href',
       '/forgot-password',
@@ -105,6 +108,7 @@ describe('LoginPage', () => {
 
     await act(async () => {
       await i18n.changeLanguage('en')
+      expect(screen.getByRole('button', { name: 'Show password' })).toBeInTheDocument()
     })
 
     expect(screen.getByText('Invalid email or password')).toBeInTheDocument()
@@ -155,8 +159,8 @@ describe('LoginPage', () => {
     const submitButton = screen.getByRole('button', { name: 'Увійти' })
     expect(submitButton).toBeDisabled()
     expect(submitButton).toHaveAttribute('aria-busy', 'true')
-    expect(screen.getByLabelText('Email')).toBeDisabled()
-    expect(screen.getByLabelText('Пароль')).toBeDisabled()
+    expect(screen.getByLabelText('Email')).toHaveAttribute('readonly')
+    expect(screen.getByLabelText('Пароль')).toHaveAttribute('readonly')
 
     resolveLogin(sampleUser)
     await waitFor(() => {
