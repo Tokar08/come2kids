@@ -2,64 +2,65 @@ import { useState } from 'react'
 import { Image as ImageIcon } from 'lucide-react'
 import { cn } from '@/utils'
 
-export interface GalleryImage {
+export interface EventGalleryImage {
   url: string
   alt: string
 }
 
 export interface EventGalleryProps {
-  images: GalleryImage[]
+  images: EventGalleryImage[]
   emptyLabel: string
   previewLabel: string
   className?: string
 }
 
-const PREVIEW_COUNT = 4
+const THUMB_SLOTS = [0, 1, 2, 3]
 
 export function EventGallery({ images, emptyLabel, previewLabel, className }: EventGalleryProps) {
-  const [selected, setSelected] = useState(0)
-
-  if (images.length === 0) {
-    return (
-      <div
-        className={cn(
-          'flex aspect-[16/9] items-center justify-center gap-2 rounded-lg bg-surface-subtle text-ink-400',
-          className,
-        )}
-      >
-        <ImageIcon size={24} strokeWidth={2} aria-hidden="true" />
-        <span className="text-sm font-medium">{emptyLabel}</span>
-      </div>
-    )
-  }
-
-  const activeIndex = Math.min(selected, images.length - 1)
-  const active = images[activeIndex]
-  const previews = images.slice(0, PREVIEW_COUNT)
+  const [active, setActive] = useState(0)
+  const current = images[active] ?? images[0] ?? null
 
   return (
-    <div className={cn('flex flex-col gap-3', className)}>
-      <img
-        src={active.url}
-        alt={active.alt}
-        className="aspect-[16/9] w-full rounded-lg object-cover"
-      />
-      {previews.length > 1 && (
-        <div className="grid grid-cols-4 gap-3">
-          {previews.map((image, index) => (
+    <div className={cn('flex flex-col gap-4', className)}>
+      <div className="aspect-[16/9] w-full overflow-hidden rounded-lg bg-brand-subtle">
+        {current ? (
+          <img src={current.url} alt={current.alt} className="h-full w-full object-cover" />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center">
+            <ImageIcon size={40} strokeWidth={2} aria-hidden="true" className="text-brand" />
+            <span className="sr-only">{emptyLabel}</span>
+          </div>
+        )}
+      </div>
+      {images.length > 1 && (
+        <div className="grid grid-cols-4 gap-4">
+          {images.slice(0, 4).map((image, slot) => (
             <button
-              key={image.url}
+              key={slot}
               type="button"
-              aria-label={`${previewLabel} ${index + 1}`}
-              aria-pressed={index === activeIndex}
-              onClick={() => setSelected(index)}
+              aria-label={`${previewLabel} ${slot + 1}`}
+              aria-pressed={slot === active}
+              onClick={() => setActive(slot)}
               className={cn(
                 'cursor-pointer overflow-hidden rounded-md border-2 transition-colors focus-visible:shadow-focus-ring focus-visible:outline-none',
-                index === activeIndex ? 'border-brand' : 'border-transparent hover:border-accent',
+                slot === active ? 'border-brand' : 'border-transparent hover:border-accent',
               )}
             >
-              <img src={image.url} alt="" className="aspect-[16/9] w-full object-cover" />
+              <img src={image.url} alt="" className="aspect-[4/3] w-full object-cover" />
             </button>
+          ))}
+        </div>
+      )}
+      {images.length === 0 && (
+        <div className="grid grid-cols-4 gap-4">
+          {THUMB_SLOTS.map((slot) => (
+            <div
+              key={slot}
+              aria-hidden="true"
+              className="flex aspect-[4/3] items-center justify-center rounded-lg bg-brand-subtle"
+            >
+              <ImageIcon size={24} strokeWidth={2} className="text-brand" />
+            </div>
           ))}
         </div>
       )}

@@ -14,7 +14,7 @@ describe('FollowButton', () => {
 
     const button = screen.getByRole('button', { name: 'Стежити за подією' })
     expect(button).toHaveAttribute('aria-pressed', 'false')
-    expect(button).toHaveClass('bg-bg-primary')
+    expect(button).toHaveClass('border-border-accent')
   })
 
   it('renders the unfollow label with aria-pressed true when following', () => {
@@ -22,7 +22,7 @@ describe('FollowButton', () => {
 
     const button = screen.getByRole('button', { name: 'Ви стежите за подією' })
     expect(button).toHaveAttribute('aria-pressed', 'true')
-    expect(button).toHaveClass('border-border-accent')
+    expect(button).toHaveClass('bg-bg-primary')
   })
 
   it('calls onToggle on click and exposes the busy state', async () => {

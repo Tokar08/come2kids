@@ -42,10 +42,8 @@ describe('OrganizerCard', () => {
       </MemoryRouter>,
     )
     expect(screen.queryByRole('presentation')).not.toBeInTheDocument()
-    const fallbackIcon = container.querySelector('.lucide-building-2')
-    expect(fallbackIcon).toHaveClass('text-ink-600')
-    expect(fallbackIcon).toHaveAttribute('width', '16')
-    expect(container.querySelector('.lucide-users')).not.toBeInTheDocument()
+    expect(screen.getByText('Т')).toBeInTheDocument()
+    expect(container.querySelector('.lucide-building-2')).not.toBeInTheDocument()
   })
 
   it('renders the rating and events count', () => {

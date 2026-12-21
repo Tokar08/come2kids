@@ -22,22 +22,27 @@ export function ReviewCard({
 }: ReviewCardProps) {
   return (
     <article
-      className={cn('flex gap-3 rounded-lg bg-surface-raised p-5 shadow-elevation-1', className)}
+      className={cn(
+        'flex flex-col gap-3 rounded-lg border border-border-subtle bg-surface-raised p-5',
+        className,
+      )}
     >
-      <span
-        aria-hidden="true"
-        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-subtle text-sm font-bold text-brand"
-      >
-        {initials}
-      </span>
-      <div className="flex min-w-0 flex-col gap-2">
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+      <div className="flex items-start gap-3">
+        <span
+          aria-hidden="true"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-subtle text-sm font-bold text-brand"
+        >
+          {initials}
+        </span>
+        <div className="flex min-w-0 flex-col gap-0.5">
           <h4 className="text-base font-semibold text-ink-900">{authorName}</h4>
           <span className="text-xs text-ink-400">{dateText}</span>
         </div>
-        <RatingStars value={rating} label={ratingLabel} size={16} />
-        <p className="text-sm leading-normal text-ink-600">{text}</p>
+        <span className="ml-auto shrink-0">
+          <RatingStars value={rating} label={ratingLabel} size={16} />
+        </span>
       </div>
+      <p className="text-sm leading-normal text-ink-600">{text}</p>
     </article>
   )
 }

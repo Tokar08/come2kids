@@ -9,9 +9,11 @@ import {
   type InternalAxiosRequestConfig,
 } from 'axios'
 import { AuthProvider } from '@/context'
+import { eventStrings } from '@/layouts/strings'
 import { EventDetailsPage } from '@/pages'
 import { apiClient } from '@/services'
 
+const s = eventStrings.uk
 const futureDate = new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString()
 const pastDate = new Date(Date.now() - 24 * 3600 * 1000).toISOString()
 
@@ -48,8 +50,22 @@ function makeEvent(overrides: Record<string, unknown> = {}) {
       published_events_count: 12,
     },
     ticket_types: [
-      { id: 11, name: 'Стандарт', price: 35000, remaining_quantity: 20, sale_end_at: futureDate },
-      { id: 12, name: 'Пільговий', price: 20000, remaining_quantity: 5, sale_end_at: null },
+      {
+        id: 11,
+        name: 'Стандарт',
+        price: 35000,
+        quantity: 40,
+        remaining_quantity: 20,
+        sale_end_at: futureDate,
+      },
+      {
+        id: 12,
+        name: 'Пільговий',
+        price: 20000,
+        quantity: 20,
+        remaining_quantity: 5,
+        sale_end_at: null,
+      },
     ],
     ...overrides,
   }
@@ -257,24 +273,21 @@ describe('EventDetailsPage', () => {
     renderPage()
     await waitForEvent()
 
-    expect(screen.getByRole('link', { name: 'Назад до каталогу' })).toHaveAttribute(
-      'href',
-      '/events',
-    )
+    expect(screen.getByRole('link', { name: s.backLabel })).toHaveAttribute('href', s.backHref)
     expect(screen.getByText('Театр')).toBeInTheDocument()
-    expect(screen.getByText('Офлайн')).toBeInTheDocument()
+    expect(screen.getByText(s.chipOffline)).toBeInTheDocument()
     expect(screen.getByText('6–12 років')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Відгуки · 7' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: `${s.reviewsTitle} · 7` })).toBeInTheDocument()
     expect(screen.getByText('Олена Коваль')).toBeInTheDocument()
     expect(screen.getByText('Діти у захваті!')).toBeInTheDocument()
     expect(screen.getByText('Чи є паркування біля театру?')).toBeInTheDocument()
-    expect(screen.getByText('Організатор')).toBeInTheDocument()
+    expect(screen.getAllByText(s.organizerBadge).length).toBeGreaterThan(0)
     expect(screen.getByText('Так, є безкоштовне паркування.')).toBeInTheDocument()
-    expect(screen.getByRole('radiogroup', { name: 'Типи квитків' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Придбати квитки' })).toBeEnabled()
-    expect(screen.getAllByText('Театр «Світло»')).toHaveLength(2)
-    expect(screen.getByRole('button', { name: 'Стежити за подією' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Стежити за організатором' })).toBeInTheDocument()
+    expect(screen.getByRole('radiogroup', { name: s.ticketGroupLabel })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: s.purchaseLabel })).toBeEnabled()
+    expect(screen.getAllByRole('heading', { name: 'Театр «Світло»' })).toHaveLength(2)
+    expect(screen.getByRole('button', { name: s.followEventLabel })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: s.followOrganizerLabel })).toBeInTheDocument()
   })
 
   it('shows empty hints instead of review and question lists', async () => {
@@ -284,11 +297,13 @@ describe('EventDetailsPage', () => {
     renderPage()
     await waitForEvent()
 
-    expect(await screen.findByText('Поки що немає відгуків. Будьте першими!')).toBeInTheDocument()
-    expect(screen.getByText('Поки що немає питань. Поставте перше!')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Відгуки · 0' })).toBeInTheDocument()
+    expect(await screen.findByText(s.reviewsEmptyTitle)).toBeInTheDocument()
+    expect(screen.getByText(s.reviewsEmpty)).toBeInTheDocument()
+    expect(screen.getByText(s.questionsEmptyTitle)).toBeInTheDocument()
+    expect(screen.getByText(s.questionsEmpty)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: s.reviewsTitle })).toBeInTheDocument()
     expect(screen.queryByText('Олена Коваль')).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Залишити відгук' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: s.leaveReviewLabel })).toBeInTheDocument()
   })
 
   it('disables purchase with a note when every ticket type is sold out', async () => {
@@ -296,8 +311,22 @@ describe('EventDetailsPage', () => {
       json({
         data: makeEvent({
           ticket_types: [
-            { id: 11, name: 'Стандарт', price: 35000, remaining_quantity: 0, sale_end_at: null },
-            { id: 12, name: 'Пільговий', price: 20000, remaining_quantity: 0, sale_end_at: null },
+            {
+              id: 11,
+              name: 'Стандарт',
+              price: 35000,
+              quantity: 40,
+              remaining_quantity: 0,
+              sale_end_at: null,
+            },
+            {
+              id: 12,
+              name: 'Пільговий',
+              price: 20000,
+              quantity: 20,
+              remaining_quantity: 0,
+              sale_end_at: null,
+            },
           ],
         }),
       })
@@ -305,9 +334,12 @@ describe('EventDetailsPage', () => {
     renderPage()
     await waitForEvent()
 
-    expect(screen.getByRole('button', { name: 'Придбати квитки' })).toBeDisabled()
-    expect(screen.getByText('Усі квитки розпродано.')).toBeInTheDocument()
-    expect(screen.getAllByText('Розпродано')).toHaveLength(2)
+    expect(screen.getByRole('button', { name: s.soldOutPurchaseLabel })).toBeDisabled()
+    expect(screen.getByText(s.soldOutAlertTitle)).toBeInTheDocument()
+    expect(screen.getByText(s.soldOutNote)).toBeInTheDocument()
+    expect(screen.getAllByText(s.soldOutBadge)).toHaveLength(2)
+    expect(screen.getByText(s.soldOutMeta(40, 40))).toBeInTheDocument()
+    expect(screen.getByText(s.soldOutMeta(20, 20))).toBeInTheDocument()
     expect(screen.getByRole('radio', { name: /Стандарт/ })).toBeDisabled()
   })
 
@@ -318,10 +350,10 @@ describe('EventDetailsPage', () => {
     renderPage()
     await waitForEvent()
 
-    expect(screen.getByText('Завершено')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Придбати квитки' })).toBeDisabled()
-    expect(screen.getByText('Подія завершена. Придбання квитків недоступне.')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Залишити відгук' })).toBeEnabled()
+    expect(screen.getByText(s.finishedCardTitle)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: s.purchaseLabel })).not.toBeInTheDocument()
+    expect(screen.getByText(s.finishedNote)).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: s.leaveReviewLabel })).toHaveLength(2)
   })
 
   it('creates a reservation and shows the success alert with its id', async () => {
@@ -331,11 +363,9 @@ describe('EventDetailsPage', () => {
     await waitForEvent()
     await waitForSession()
 
-    await user.click(screen.getByRole('button', { name: 'Придбати квитки' }))
+    await user.click(screen.getByRole('button', { name: s.purchaseLabel }))
 
-    expect(
-      await screen.findByText('Резервація №99 очікує на оплату протягом 15 хвилин.'),
-    ).toBeInTheDocument()
+    expect(await screen.findByText(s.reservationSuccess(99))).toBeInTheDocument()
     expect(postedBody('/api/v1/events/7/reservations')).toEqual({
       ticket_type_id: 11,
       quantity: 1,
@@ -347,10 +377,10 @@ describe('EventDetailsPage', () => {
     renderPage()
     await waitForEvent()
 
-    expect(screen.getByText('350 грн')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Збільшити кількість' }))
+    expect(screen.getByText(`350 ${s.uahLabel}`, { selector: '.font-heading' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: s.increaseLabel }))
 
-    expect(screen.getByText('700 грн')).toBeInTheDocument()
+    expect(screen.getByText(`700 ${s.uahLabel}`, { selector: '.font-heading' })).toBeInTheDocument()
   })
 
   it('submits a review from the modal and refetches the list', async () => {
@@ -360,13 +390,13 @@ describe('EventDetailsPage', () => {
     await waitForEvent()
     await waitForSession()
 
-    await user.click(screen.getByRole('button', { name: 'Залишити відгук' }))
-    const dialog = screen.getByRole('dialog', { name: 'Ваш відгук' })
+    await user.click(screen.getByRole('button', { name: s.leaveReviewLabel }))
+    const dialog = screen.getByRole('dialog', { name: s.reviewModalTitle })
     expect(dialog).toBeInTheDocument()
 
-    await user.click(screen.getByRole('radio', { name: '5 з 5' }))
-    await user.type(screen.getByRole('textbox', { name: 'Текст відгуку' }), 'Чудово!')
-    await user.click(screen.getByRole('button', { name: 'Надіслати відгук' }))
+    await user.click(screen.getByRole('radio', { name: s.starOptionLabel(5) }))
+    await user.type(screen.getByRole('textbox', { name: s.reviewTextLabel }), 'Чудово!')
+    await user.click(screen.getByRole('button', { name: s.reviewSubmitLabel }))
 
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
@@ -383,11 +413,11 @@ describe('EventDetailsPage', () => {
     renderPage()
     await waitForEvent()
 
-    const showMore = await screen.findByRole('button', { name: 'Показати ще відгуки' })
+    const showMore = await screen.findByRole('button', { name: s.showMoreReviewsLabel })
     await user.click(showMore)
 
     expect(await screen.findByText('Рекомендую!')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Показати ще відгуки' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: s.showMoreReviewsLabel })).not.toBeInTheDocument()
     const pageTwo = seen.find(
       (config) => config.url === '/api/v1/events/7/reviews' && config.params?.page === 2,
     )
@@ -399,7 +429,7 @@ describe('EventDetailsPage', () => {
     renderPage()
     await waitForEvent()
 
-    await user.click(screen.getByRole('button', { name: 'Стежити за подією' }))
+    await user.click(screen.getByRole('button', { name: s.followEventLabel }))
 
     expect(await screen.findByText('login page')).toBeInTheDocument()
     expect(screen.getByTestId('login-from')).toHaveTextContent('/events/7')
@@ -412,12 +442,12 @@ describe('EventDetailsPage', () => {
     await waitForEvent()
     await waitForSession()
 
-    await user.click(screen.getByRole('button', { name: 'Стежити за подією' }))
-    expect(await screen.findByRole('button', { name: 'Ви стежите за подією' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: s.followEventLabel }))
+    expect(await screen.findByRole('button', { name: s.unfollowEventLabel })).toBeInTheDocument()
     expect(postedBody('/api/v1/subscriptions')).toEqual({ target_type: 'event', target_id: 7 })
 
-    await user.click(screen.getByRole('button', { name: 'Ви стежите за подією' }))
-    expect(await screen.findByRole('button', { name: 'Стежити за подією' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: s.unfollowEventLabel }))
+    expect(await screen.findByRole('button', { name: s.followEventLabel })).toBeInTheDocument()
     expect(
       seen.some(
         (config) => config.url === '/api/v1/subscriptions/55' && config.method === 'delete',
@@ -432,13 +462,13 @@ describe('EventDetailsPage', () => {
     await waitForEvent()
     await waitForSession()
 
-    await user.type(screen.getByRole('textbox', { name: 'Ваше питання' }), 'Нове питання')
-    await user.click(screen.getByRole('button', { name: 'Надіслати питання' }))
+    await user.type(screen.getByRole('textbox', { name: s.questionFormTitle }), 'Нове питання')
+    await user.click(screen.getByRole('button', { name: s.sendQuestionLabel }))
 
-    expect(await screen.findByText('щойно')).toBeInTheDocument()
+    expect(await screen.findByText(s.justNowBadge)).toBeInTheDocument()
     expect(screen.getByText('Нове питання')).toBeInTheDocument()
     expect(postedBody('/api/v1/events/7/questions')).toEqual({ text: 'Нове питання' })
-    expect(screen.getByRole('textbox', { name: 'Ваше питання' })).toHaveValue('')
+    expect(screen.getByRole('textbox', { name: s.questionFormTitle })).toHaveValue('')
   })
 
   it('sends a guest to login when submitting a question', async () => {
@@ -446,8 +476,8 @@ describe('EventDetailsPage', () => {
     renderPage()
     await waitForEvent()
 
-    await user.type(screen.getByRole('textbox', { name: 'Ваше питання' }), 'Нове питання')
-    await user.click(screen.getByRole('button', { name: 'Надіслати питання' }))
+    await user.type(screen.getByRole('textbox', { name: s.questionFormTitle }), 'Нове питання')
+    await user.click(screen.getByRole('button', { name: s.sendQuestionLabel }))
 
     expect(await screen.findByText('login page')).toBeInTheDocument()
     expect(screen.getByTestId('login-from')).toHaveTextContent('/events/7')
@@ -463,8 +493,8 @@ describe('EventDetailsPage', () => {
 
     renderPage()
 
-    const retry = await screen.findByRole('button', { name: 'Спробувати ще раз' })
-    expect(screen.getByRole('alert')).toHaveTextContent('Не вдалося завантажити')
+    const retry = await screen.findByRole('button', { name: s.retryLabel })
+    expect(screen.getByRole('alert')).toHaveTextContent(s.errorTitle)
 
     await user.click(retry)
 
@@ -482,7 +512,7 @@ describe('EventDetailsPage', () => {
     renderPage()
     await waitForEvent()
 
-    const retry = await screen.findByRole('button', { name: 'Спробувати ще раз' })
+    const retry = await screen.findByRole('button', { name: s.retryLabel })
     await user.click(retry)
 
     expect(await screen.findByText('Олена Коваль')).toBeInTheDocument()
@@ -493,7 +523,7 @@ describe('EventDetailsPage', () => {
     renderPage()
     await waitForEvent()
 
-    await user.click(screen.getByRole('button', { name: 'Залишити відгук' }))
+    await user.click(screen.getByRole('button', { name: s.leaveReviewLabel }))
 
     expect(await screen.findByText('login page')).toBeInTheDocument()
     expect(screen.getByTestId('login-from')).toHaveTextContent('/events/7')
@@ -504,7 +534,7 @@ describe('EventDetailsPage', () => {
     renderPage()
     await waitForEvent()
 
-    await user.click(screen.getByRole('button', { name: 'Придбати квитки' }))
+    await user.click(screen.getByRole('button', { name: s.purchaseLabel }))
 
     expect(await screen.findByText('login page')).toBeInTheDocument()
     expect(screen.getByTestId('login-from')).toHaveTextContent('/events/7')
@@ -523,15 +553,11 @@ describe('EventDetailsPage', () => {
     await waitForEvent()
     await waitForSession()
 
-    await user.click(screen.getByRole('button', { name: 'Придбати квитки' }))
-    expect(
-      await screen.findByText('Не вдалося створити резервацію. Спробуйте ще раз.'),
-    ).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: s.purchaseLabel }))
+    expect(await screen.findByText(s.purchaseErrorText)).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Спробувати ще раз' }))
-    expect(
-      await screen.findByText('Резервація №99 очікує на оплату протягом 15 хвилин.'),
-    ).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: s.retryLabel }))
+    expect(await screen.findByText(s.reservationSuccess(99))).toBeInTheDocument()
   })
 
   it('toggles the organizer subscription for a signed in user', async () => {
@@ -541,10 +567,10 @@ describe('EventDetailsPage', () => {
     await waitForEvent()
     await waitForSession()
 
-    await user.click(screen.getByRole('button', { name: 'Стежити за організатором' }))
+    await user.click(screen.getByRole('button', { name: s.followOrganizerLabel }))
 
     expect(
-      await screen.findByRole('button', { name: 'Ви стежите за організатором' }),
+      await screen.findByRole('button', { name: s.unfollowOrganizerLabel }),
     ).toBeInTheDocument()
     expect(postedBody('/api/v1/subscriptions')).toEqual({
       target_type: 'organization',
@@ -561,14 +587,12 @@ describe('EventDetailsPage', () => {
     await waitForEvent()
     await waitForSession()
 
-    await user.click(screen.getByRole('button', { name: 'Залишити відгук' }))
-    await user.click(screen.getByRole('radio', { name: '4 з 5' }))
-    await user.type(screen.getByRole('textbox', { name: 'Текст відгуку' }), 'Чудово!')
-    await user.click(screen.getByRole('button', { name: 'Надіслати відгук' }))
+    await user.click(screen.getByRole('button', { name: s.leaveReviewLabel }))
+    await user.click(screen.getByRole('radio', { name: s.starOptionLabel(4) }))
+    await user.type(screen.getByRole('textbox', { name: s.reviewTextLabel }), 'Чудово!')
+    await user.click(screen.getByRole('button', { name: s.reviewSubmitLabel }))
 
-    expect(
-      await screen.findByText('Не вдалося надіслати відгук. Спробуйте ще раз.'),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('dialog', { name: 'Ваш відгук' })).toBeInTheDocument()
+    expect(await screen.findByText(s.reviewErrorText)).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: s.reviewModalTitle })).toBeInTheDocument()
   })
 })
