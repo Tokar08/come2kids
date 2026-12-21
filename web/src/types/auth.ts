@@ -1,5 +1,6 @@
 export type PlatformRole = 'user' | 'moderator' | 'organizer'
 export type PreferredLocale = 'uk' | 'en'
+export type OrgRole = 'owner' | 'manager'
 
 export interface AuthUser {
   id: number
