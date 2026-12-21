@@ -145,8 +145,8 @@ export function ModerationAppealsPage() {
             value: tab,
             label:
               tab === 'open' && counts.appeals
-                ? `${t(`appeals.tabs.${tab}`)} · ${counts.appeals}`
-                : t(`appeals.tabs.${tab}`),
+                ? `${t(`appeals.tabs.${tab}` as never)} · ${counts.appeals}`
+                : t(`appeals.tabs.${tab}` as never),
           }))}
           value={status}
           onChange={(value) => {

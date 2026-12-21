@@ -43,7 +43,7 @@ const glyna: ModerationOrganization = {
   owner: { id: 5, email: 'olena@gmail.com', first_name: 'Олена', last_name: 'Коваль' },
   created_at: '2026-12-05T10:00:00Z',
   updated_at: '2026-12-05T10:00:00Z',
-} as ModerationOrganization
+}
 
 const page = (data: ModerationOrganization[]) => ({
   data,
