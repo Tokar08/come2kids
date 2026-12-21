@@ -7,16 +7,27 @@ import axios, {
 import { env } from '@/config'
 import { redirectToLogin } from '@/services'
 import type { ApiError } from '@/types'
+
 declare module 'axios' {
   export interface AxiosRequestConfig {
     skipAuthRedirect?: boolean
   }
 }
 
+function extractErrorStrings(value: unknown): string[] | undefined {
+  if (!Array.isArray(value)) return undefined
+  const items = value
+    .filter((item): item is string => typeof item === 'string')
+    .map((item) => item.trim())
+    .filter(Boolean)
+  return items.length > 0 ? items : undefined
+}
+
 export class ApiRequestError extends Error {
   readonly status: number
   readonly code: string
   readonly details: ApiError['details']
+  readonly errors: ApiError['errors']
 
   constructor(status: number, payload: ApiError) {
     super(payload.message)
@@ -24,6 +35,7 @@ export class ApiRequestError extends Error {
     this.status = status
     this.code = payload.code
     this.details = payload.details
+    this.errors = payload.errors
   }
 }
 
@@ -56,15 +68,30 @@ apiClient.interceptors.response.use(
 
     const status = error.response?.status ?? 0
     const data: unknown = error.response?.data
-    const payload =
+    const isStandardPayload =
       typeof data === 'object' &&
       data !== null &&
       typeof (data as ApiError).code === 'string' &&
       typeof (data as ApiError).message === 'string'
-        ? (data as ApiError)
+    const rawErrors =
+      typeof data === 'object' && data !== null
+        ? extractErrorStrings((data as { errors?: unknown }).errors)
         : undefined
 
-    throw new ApiRequestError(status, payload ?? { code: 'UNKNOWN', message: error.message })
+    let payload: ApiError
+    if (isStandardPayload) {
+      payload = rawErrors ? { ...(data as ApiError), errors: rawErrors } : (data as ApiError)
+    } else if (status === 422 && rawErrors) {
+      payload = {
+        code: 'VALIDATION_FAILED',
+        message: rawErrors[0],
+        errors: rawErrors,
+      }
+    } else {
+      payload = { code: 'UNKNOWN', message: error.message }
+    }
+
+    throw new ApiRequestError(status, payload)
   },
 )
 

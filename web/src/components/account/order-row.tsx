@@ -11,6 +11,8 @@ export interface OrderRowProps {
 export function OrderRow({ status, sum, count, title, className }: OrderRowProps) {
   return (
     <div
+      role="article"
+      aria-label={`${title}: ${status}, ${sum}`}
       className={cn(
         'flex items-center justify-between gap-4 border-b border-ink-200 px-4 py-4 transition-colors hover:bg-surface-subtle',
         className,

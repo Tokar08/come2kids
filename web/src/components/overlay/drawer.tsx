@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { cn } from '@/utils'
-import { useOverlay } from './use-overlay'
+import { OVERLAY_DURATION, useOverlay } from './use-overlay'
 
 export interface DrawerProps {
   open?: boolean
@@ -46,9 +46,10 @@ export function Drawer({
         data-testid="drawer-scrim"
         onClick={onClose}
         className={cn(
-          'absolute inset-0 bg-ink-900/40 transition-opacity duration-[250ms] motion-reduce:transition-none',
+          'absolute inset-0 bg-ink-900/40 transition-opacity motion-reduce:transition-none',
           visible ? 'opacity-100' : 'opacity-0',
         )}
+        style={{ transitionDuration: `${OVERLAY_DURATION.drawer}ms` }}
       />
       <div
         ref={panelRef}
@@ -57,11 +58,12 @@ export function Drawer({
         aria-labelledby={titleId}
         tabIndex={-1}
         className={cn(
-          'relative flex h-full w-[480px] flex-col gap-4 bg-surface-raised p-6 shadow-elevation-3 transition-transform duration-[250ms] focus:outline-none motion-reduce:transition-none',
+          'relative flex h-full w-full max-w-[480px] flex-col gap-4 bg-surface-raised p-6 shadow-elevation-3 transition-transform focus:outline-none motion-reduce:transition-none',
           visible ? 'translate-x-0' : 'translate-x-full',
         )}
+        style={{ transitionDuration: `${OVERLAY_DURATION.drawer}ms` }}
       >
-        <div className="flex items-start justify-between gap-4">
+        <div className="flex shrink-0 items-start justify-between gap-4">
           <h2 id={titleId} className="font-heading text-xl font-bold leading-tight text-ink-900">
             {title}
           </h2>
@@ -74,8 +76,8 @@ export function Drawer({
             <X size={24} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
-        {children}
-        {footer ? <div className="mt-4 flex justify-end gap-2">{footer}</div> : null}
+        <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+        {footer ? <div className="flex shrink-0 justify-end gap-2">{footer}</div> : null}
       </div>
     </div>,
     document.body,

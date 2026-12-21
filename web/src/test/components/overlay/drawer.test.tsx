@@ -19,7 +19,7 @@ describe('Drawer', () => {
 
     const dialog = screen.getByRole('dialog')
     expect(dialog).toHaveAttribute('aria-modal', 'true')
-    expect(dialog).toHaveClass('w-[480px]', 'h-full')
+    expect(dialog).toHaveClass('w-full', 'max-w-[480px]', 'h-full')
     const heading = screen.getByRole('heading', { name: 'Деталі замовлення' })
     expect(dialog).toHaveAttribute('aria-labelledby', heading.id)
   })
@@ -28,7 +28,8 @@ describe('Drawer', () => {
     render(<Drawer open {...baseProps} />)
 
     const dialog = screen.getByRole('dialog')
-    expect(dialog).toHaveClass('duration-[250ms]', 'motion-reduce:transition-none')
+    expect(dialog).toHaveClass('motion-reduce:transition-none')
+    expect(dialog).toHaveStyle({ transitionDuration: '250ms' })
     await waitFor(() => expect(dialog).toHaveClass('translate-x-0'))
   })
 

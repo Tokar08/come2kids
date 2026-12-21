@@ -32,7 +32,12 @@ type PageParams = { page?: number; pageSize?: number }
 
 export const orgFeedbackService = {
   /** `GET /organizations/my` — comes from the organization cabinet API (developer 4). */
-  myOrganizations: () => apiRequest<Envelope<MyOrganization[]>>('/api/v1/organizations/my'),
+  myOrganizations: (options?: { signal?: AbortSignal }) =>
+    options?.signal
+      ? apiRequest<Envelope<MyOrganization[]>>('/api/v1/organizations/my', {
+          signal: options.signal,
+        })
+      : apiRequest<Envelope<MyOrganization[]>>('/api/v1/organizations/my'),
   organizationQuestions: (organizationId: number, params: PageParams = {}) =>
     apiRequest<Paginated<Question>>(`/api/v1/organizations/${organizationId}/questions`, {
       params,

@@ -6,8 +6,8 @@ import {
   ConfirmEmailPage,
   CreateOrganizationPage,
   EventDetailsPage,
+  EventsCatalogPage,
   ForgotPasswordPage,
-  HomePage,
   LoginPage,
   ModerationAppealsPage,
   ModerationEventsPage,
@@ -40,7 +40,7 @@ import {
 
 import { ModerationLayout } from '@/pages/moderation/moderation-layout'
 import { OrgFeedbackLayout } from '@/pages/org/org-feedback-layout'
-import { GuestRoute, ModeratorRoute, ProtectedRoute } from '@/routes'
+import { GuestRoute, ModeratorRoute, OrgRoute, ProtectedRoute } from '@/routes'
 
 import type { AuthUser } from '@/types/auth'
 
@@ -52,8 +52,8 @@ export function AppRouter({ user }: AppRouterProps) {
   return (
     <Routes>
       <Route element={<MainLayout />}>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/events" element={<Navigate to="/" replace />} />
+        <Route path="/" element={<EventsCatalogPage />} />
+        <Route path="/events" element={<EventsCatalogPage />} />
         <Route path="/events/:id" element={<EventDetailsPage />} />
         <Route path="/organizations" element={<OrganizationsPage />} />
         <Route path="/organizations/:slug" element={<OrganizationDetailsPage />} />
@@ -77,9 +77,11 @@ export function AppRouter({ user }: AppRouterProps) {
           <Route path="/account/tickets" element={<TicketsPage />} />
           <Route path="/account/subscriptions" element={<SubscriptionsPage />} />
           <Route path="/account/profile" element={<ProfilePage />} />
-
-          <Route path="/org" element={<OrgDashboardPage />} />
           <Route path="/org/new" element={<CreateOrganizationPage />} />
+        </Route>
+
+        <Route element={<OrgRoute user={user} />}>
+          <Route path="/org" element={<OrgDashboardPage />} />
           <Route path="/org/settings" element={<OrgSettingsPage />} />
           <Route path="/org/events" element={<OrgEventsPage />} />
           <Route path="/org/events/new" element={<OrgEventEditorPage />} />

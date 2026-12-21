@@ -2,23 +2,31 @@
 
 module Events
   class CatalogQuery
-    def self.call(params, locale: I18n.locale)
-      new(params, locale: locale).call
+    def self.call(params, locale: I18n.locale, upcoming: false)
+      new(params, locale: locale, upcoming: upcoming).call
     end
 
-    def initialize(params, locale:)
+    def initialize(params, locale:, upcoming: false)
       @params = params
       @locale = locale.to_s
+      @upcoming = upcoming
     end
 
     def call
       scope = base_scope
+      scope = by_upcoming(scope)
       scope = by_date_range(scope)
       scope = by_location_type(scope)
       by_search(scope)
     end
 
     private
+
+    def by_upcoming(scope)
+      return scope unless @upcoming
+
+      scope.where('events.start_at >= ?', Time.current)
+    end
 
     # Event.publicly_visible hides events of blocked, pending and rejected organizations (FR-MOD-5),
     # so the catalog and moderation share one definition of what the public may see.

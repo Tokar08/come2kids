@@ -34,7 +34,7 @@ describe('Modal', () => {
     expect(baseProps.onClose).toHaveBeenCalledTimes(2)
 
     const scrim = screen.getByRole('dialog').previousElementSibling as HTMLElement
-    fireEvent.mouseDown(scrim)
+    fireEvent.click(scrim)
     expect(baseProps.onClose).toHaveBeenCalledTimes(3)
 
     rerender(<Modal open={false} {...baseProps} />)
@@ -76,8 +76,10 @@ describe('Modal', () => {
 
     const dialog = screen.getByRole('dialog')
     const scrim = dialog.previousElementSibling as HTMLElement
-    expect(scrim).toHaveClass('bg-ink-900/40', 'duration-200', 'motion-reduce:transition-none')
-    expect(dialog).toHaveClass('duration-200', 'motion-reduce:transition-none')
+    expect(scrim).toHaveClass('bg-ink-900/40', 'motion-reduce:transition-none')
+    expect(scrim).toHaveStyle({ transitionDuration: '200ms' })
+    expect(dialog).toHaveClass('motion-reduce:transition-none')
+    expect(dialog).toHaveStyle({ transitionDuration: '200ms' })
     await waitFor(() => expect(dialog).toHaveClass('opacity-100', 'scale-100'))
   })
 

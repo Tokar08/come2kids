@@ -34,11 +34,15 @@ function buildEntries(page: number, pageCount: number): PageEntry[] {
   return entries
 }
 
-function getButtonClass(disabled: boolean, active = false): string {
+function getButtonClass(disabled: boolean, active = false, compact = false): string {
   return cn(
     'inline-flex h-9 w-9 items-center justify-center rounded-md text-sm font-semibold transition-colors focus-visible:shadow-focus-ring',
     disabled && 'cursor-not-allowed text-ink-400',
-    !disabled && !active && 'cursor-pointer text-ink-900 hover:bg-brand-subtle hover:text-brand',
+    !disabled &&
+      !active &&
+      !compact &&
+      'cursor-pointer text-ink-900 hover:bg-brand-subtle hover:text-brand',
+    !disabled && !active && compact && 'cursor-pointer text-brand hover:bg-brand-subtle',
     active && 'cursor-pointer bg-brand text-on-brand hover:bg-brand-hover',
   )
 }
@@ -61,28 +65,30 @@ export function Pagination({
     pagination ?? ({ page: pageProp ?? 1, totalPages: totalPagesProp ?? 1 } as Pagination)
   const handlePageChange = onPageChange ?? onChange ?? (() => undefined)
   const { page, totalPages } = effective
-  const compact = variant === 'compact' || !pagination
   const entries = buildEntries(page, totalPages)
   const atStart = page <= 1
   const atEnd = page >= totalPages
+  const compact = variant === 'compact' || !pagination
 
   return (
-    <nav aria-label={ariaLabel} className="flex items-center gap-2">
-      <button
-        type="button"
-        aria-label={firstLabel}
-        disabled={atStart}
-        onClick={() => handlePageChange(1)}
-        className={getButtonClass(atStart)}
-      >
-        <ChevronsLeft size={24} strokeWidth={2} aria-hidden="true" />
-      </button>
+    <nav aria-label={ariaLabel} className="flex w-full items-center justify-center gap-2">
+      {!compact && (
+        <button
+          type="button"
+          aria-label={firstLabel}
+          disabled={atStart}
+          onClick={() => handlePageChange(1)}
+          className={getButtonClass(atStart)}
+        >
+          <ChevronsLeft size={24} strokeWidth={2} aria-hidden="true" />
+        </button>
+      )}
       <button
         type="button"
         aria-label={previousLabel}
         disabled={atStart}
         onClick={() => handlePageChange(page - 1)}
-        className={getButtonClass(atStart)}
+        className={getButtonClass(atStart, false, compact)}
       >
         <ChevronLeft size={24} strokeWidth={2} aria-hidden="true" />
       </button>
@@ -119,19 +125,21 @@ export function Pagination({
         aria-label={nextLabel}
         disabled={atEnd}
         onClick={() => handlePageChange(page + 1)}
-        className={getButtonClass(atEnd)}
+        className={getButtonClass(atEnd, false, compact)}
       >
         <ChevronRight size={24} strokeWidth={2} aria-hidden="true" />
       </button>
-      <button
-        type="button"
-        aria-label={lastLabel}
-        disabled={atEnd}
-        onClick={() => handlePageChange(totalPages)}
-        className={getButtonClass(atEnd)}
-      >
-        <ChevronsRight size={24} strokeWidth={2} aria-hidden="true" />
-      </button>
+      {!compact && (
+        <button
+          type="button"
+          aria-label={lastLabel}
+          disabled={atEnd}
+          onClick={() => handlePageChange(totalPages)}
+          className={getButtonClass(atEnd)}
+        >
+          <ChevronsRight size={24} strokeWidth={2} aria-hidden="true" />
+        </button>
+      )}
     </nav>
   )
 }

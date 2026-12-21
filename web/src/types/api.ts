@@ -17,7 +17,15 @@ export type EventRevisionResponse = components['schemas']['eventRevisionResponse
 export type ParticipantTicket = components['schemas']['participantTicket']
 export type ParticipantPage = components['schemas']['participantPage']
 export type Pagination = components['schemas']['pagination']
-export type ApiError = components['schemas']['error']
+
+export type ApiError = components['schemas']['error'] & {
+  errors?: string[]
+}
+
+export interface ApiErrorDetail {
+  field?: string
+  message: string
+}
 
 export type TicketStatus = 'valid' | 'used' | 'cancelled'
 export type OrderStatus = 'pending' | 'paid' | 'cancelled' | 'expired'

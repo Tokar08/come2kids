@@ -10,6 +10,10 @@ module Api
       category.public_send(:"name_#{I18n.locale}")
     end
 
+    field :events_count do |category|
+      category.events.publicly_visible.where('events.start_at >= ?', Time.current).count
+    end
+
     view :full do
       fields :name_uk, :name_en, :position
 

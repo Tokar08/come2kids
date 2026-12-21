@@ -37,19 +37,27 @@ export function Search({
   }
 
   return (
-    <form role="search" onSubmit={handleSubmit} className="flex items-center gap-2">
-      <Input
-        type="search"
-        placeholder={placeholder}
-        aria-label={ariaLabel}
-        value={currentValue}
-        onChange={(event) => handleChange(event.target.value)}
-        leftIcon={<SearchIcon size={24} strokeWidth={2} aria-hidden="true" />}
-        containerClassName="min-w-0 flex-1 [&>div]:h-10"
-      />
-      <Button type="submit" variant="brand" className="h-10! px-5!">
-        {buttonLabel}
-      </Button>
+    <form role="search" onSubmit={handleSubmit} className="w-full">
+      <div className="relative min-w-0 flex-1">
+        <Input
+          type="search"
+          placeholder={placeholder}
+          aria-label={ariaLabel}
+          value={currentValue}
+          onChange={(event) => handleChange(event.target.value)}
+          leftIcon={<SearchIcon size={24} strokeWidth={2} aria-hidden="true" />}
+          className="pr-28"
+          containerClassName="w-full [&>div]:h-10"
+        />
+        <Button
+          type="submit"
+          variant="brand"
+          size="m"
+          className="absolute bottom-1 right-1 top-1 h-auto px-5!"
+        >
+          {buttonLabel}
+        </Button>
+      </div>
     </form>
   )
 }
