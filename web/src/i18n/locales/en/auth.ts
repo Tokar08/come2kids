@@ -21,7 +21,9 @@ export const auth = {
         'We sent an email to {{email}}. Follow the link inside to confirm your account.',
       resendConfirmation: 'Resend email',
       resendingConfirmation: 'Sending...',
-      resendSuccess: 'Confirmation email resent to {{email}}.',
+      resendCooldown: 'Resend again in {{seconds}}s',
+      resendSuccess:
+        "If this account still needs confirmation, we've sent a new email to {{email}}. It may take a few minutes.",
       resendError: 'Could not resend the email. Please try again later.',
       tooManyRequestsTitle: 'Too many login attempts',
       tooManyRequestsDescription: 'Please try again in a few minutes.',

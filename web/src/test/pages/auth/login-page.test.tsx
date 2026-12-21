@@ -1,7 +1,6 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
-import { act } from '@testing-library/react'
 
 import { AuthContext, type AuthContextValue } from '@/context/auth-context'
 import { i18n } from '@/i18n'
@@ -211,9 +210,11 @@ describe('LoginPage', () => {
     await user.click(screen.getByRole('button', { name: 'Надіслати лист ще раз' }))
 
     expect(mockedResendConfirmation).toHaveBeenCalledWith('olena@gmail.com')
-    expect(
-      await screen.findByText('Лист надіслано повторно на olena@gmail.com.'),
-    ).toBeInTheDocument()
+    const status = await screen.findByText(
+      'Якщо цей акаунт усе ще потребує підтвердження, ми надіслали новий лист на olena@gmail.com. Це може зайняти кілька хвилин.',
+    )
+    expect(status).toHaveAttribute('role', 'status')
+    expect(screen.getByRole('button', { name: 'Надіслати повторно через 60 с' })).toBeDisabled()
   })
 
   it('shows error feedback when resending confirmation fails', async () => {
@@ -346,9 +347,40 @@ describe('LoginPage', () => {
       await Promise.resolve()
     })
 
-    expect(
-      screen.queryByText('Лист надіслано повторно на second@example.com.'),
-    ).not.toBeInTheDocument()
+    expect(screen.queryByText(/ми надіслали новий лист/i)).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Надіслати лист ще раз' })).toBeEnabled()
+  })
+
+  it('re-enables resend button after the 60s cooldown', async () => {
+    jest.useFakeTimers()
+    try {
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime })
+      const loginMock = jest.fn().mockRejectedValue(
+        new ApiRequestError(403, {
+          code: 'EMAIL_NOT_CONFIRMED',
+          message: 'Please confirm your email first',
+        }),
+      )
+      mockedResendConfirmation.mockResolvedValue({ message: 'Sent' })
+
+      renderLoginPage(loginMock)
+
+      await user.type(screen.getByLabelText('Email'), 'olena@gmail.com')
+      await user.type(screen.getByLabelText('Пароль'), 'password123')
+      await user.click(screen.getByRole('button', { name: 'Увійти' }))
+
+      await user.click(await screen.findByRole('button', { name: 'Надіслати лист ще раз' }))
+      expect(
+        await screen.findByRole('button', { name: 'Надіслати повторно через 60 с' }),
+      ).toBeDisabled()
+
+      await act(async () => {
+        jest.advanceTimersByTime(60_000)
+      })
+
+      expect(screen.getByRole('button', { name: 'Надіслати лист ще раз' })).toBeEnabled()
+    } finally {
+      jest.useRealTimers()
+    }
   })
 })

@@ -21,7 +21,9 @@ export const auth = {
         'Ми надіслали лист на {{email}}. Перейдіть за посиланням у ньому.',
       resendConfirmation: 'Надіслати лист ще раз',
       resendingConfirmation: 'Надсилаємо...',
-      resendSuccess: 'Лист надіслано повторно на {{email}}.',
+      resendCooldown: 'Надіслати повторно через {{seconds}} с',
+      resendSuccess:
+        'Якщо цей акаунт усе ще потребує підтвердження, ми надіслали новий лист на {{email}}. Це може зайняти кілька хвилин.',
       resendError: 'Не вдалося надіслати лист. Спробуйте ще раз пізніше.',
       tooManyRequestsTitle: 'Забагато спроб входу',
       tooManyRequestsDescription: 'Спробуйте ще раз через кілька хвилин.',

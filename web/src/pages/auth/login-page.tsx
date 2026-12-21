@@ -1,9 +1,9 @@
-import { useRef, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import { z } from 'zod'
+import { useEffect, useRef, useState } from 'react'
 
 import {
   Alert,
@@ -43,6 +43,8 @@ type LoginErrorState =
 type ResendStatus = 'idle' | 'sending' | 'sent' | 'error'
 type ResendErrorReason = 'rate_limited' | 'generic'
 
+const RESEND_COOLDOWN_SECONDS = 60
+
 export function LoginPage() {
   const { t } = useTranslation('auth')
   const { login } = useAuth()
@@ -52,6 +54,17 @@ export function LoginPage() {
   const [loginError, setLoginError] = useState<LoginErrorState | null>(null)
   const [resendStatus, setResendStatus] = useState<ResendStatus>('idle')
   const [resendErrorReason, setResendErrorReason] = useState<ResendErrorReason | null>(null)
+  const [resendCooldown, setResendCooldown] = useState(0)
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return
+
+    const timerId = window.setInterval(() => {
+      setResendCooldown((prev) => (prev <= 1 ? 0 : prev - 1))
+    }, 1000)
+
+    return () => window.clearInterval(timerId)
+  }, [resendCooldown])
 
   useDocumentTitle(t('login.pageTitle'))
 
@@ -71,6 +84,7 @@ export function LoginPage() {
 
   const resetSubmissionState = () => {
     resendRequestId.current += 1
+    setResendCooldown(0)
     setLoginError(null)
     setResendStatus('idle')
     setResendErrorReason(null)
@@ -130,7 +144,7 @@ export function LoginPage() {
   }
 
   const handleResendConfirmation = async (email: string) => {
-    if (resendStatus === 'sending') return
+    if (resendStatus === 'sending' || resendCooldown > 0) return
 
     const requestId = resendRequestId.current + 1
     resendRequestId.current = requestId
@@ -141,6 +155,7 @@ export function LoginPage() {
       await resendConfirmation(email)
       if (requestId !== resendRequestId.current) return
       setResendStatus('sent')
+      setResendCooldown(RESEND_COOLDOWN_SECONDS)
     } catch (error: unknown) {
       if (requestId !== resendRequestId.current) return
       setResendStatus('error')
@@ -164,29 +179,35 @@ export function LoginPage() {
     }
 
     if (loginError.type === 'email_not_confirmed') {
+      const isResendDisabled = resendStatus === 'sending' || resendCooldown > 0
+      const resendLabel =
+        resendStatus === 'sending'
+          ? t('login.errors.resendingConfirmation')
+          : resendCooldown > 0
+            ? t('login.errors.resendCooldown', { seconds: resendCooldown })
+            : t('login.errors.resendConfirmation')
+
       return (
         <Alert
           tone="accent"
           title={t('login.errors.emailNotConfirmedTitle')}
           action={
             <div className="mt-1 flex flex-col items-start gap-1">
-              {resendStatus === 'sent' ? (
-                <p className="typo-body-s text-text-success">
+              <Link
+                as="button"
+                type="button"
+                arrow={!isResendDisabled}
+                disabled={isResendDisabled}
+                onClick={() => void handleResendConfirmation(loginError.email)}
+                className="cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {resendLabel}
+              </Link>
+
+              {resendStatus === 'sent' && (
+                <p role="status" className="typo-body-s text-text-success">
                   {t('login.errors.resendSuccess', { email: loginError.email })}
                 </p>
-              ) : (
-                <Link
-                  as="button"
-                  type="button"
-                  arrow={resendStatus !== 'sending'}
-                  disabled={resendStatus === 'sending'}
-                  onClick={() => void handleResendConfirmation(loginError.email)}
-                  className="cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {resendStatus === 'sending'
-                    ? t('login.errors.resendingConfirmation')
-                    : t('login.errors.resendConfirmation')}
-                </Link>
               )}
 
               {resendStatus === 'error' && resendErrorReason && (
