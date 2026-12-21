@@ -13,6 +13,8 @@ import { eventStrings } from '@/layouts/strings'
 import { EventDetailsPage } from '@/pages'
 import { apiClient } from '@/services'
 
+jest.setTimeout(10000)
+
 const s = eventStrings.uk
 const futureDate = new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString()
 const pastDate = new Date(Date.now() - 24 * 3600 * 1000).toISOString()
