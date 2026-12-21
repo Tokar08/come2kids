@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
@@ -46,6 +46,7 @@ export function LoginPage() {
   const { login } = useAuth()
   const navigate = useNavigate()
 
+  const resendRequestId = useRef(0)
   const [loginError, setLoginError] = useState<LoginErrorState | null>(null)
   const [resendStatus, setResendStatus] = useState<ResendStatus>('idle')
   const [resendErrorReason, setResendErrorReason] = useState<ResendErrorReason | null>(null)
@@ -66,10 +67,15 @@ export function LoginPage() {
     formState: { errors, isSubmitting },
   } = form
 
-  const handleSubmit = async (values: LoginFormValues) => {
+  const resetSubmissionState = () => {
+    resendRequestId.current += 1
     setLoginError(null)
     setResendStatus('idle')
     setResendErrorReason(null)
+  }
+
+  const handleSubmit = async (values: LoginFormValues) => {
+    resetSubmissionState()
 
     try {
       await login(values)
@@ -122,13 +128,17 @@ export function LoginPage() {
   const handleResendConfirmation = async (email: string) => {
     if (resendStatus === 'sending') return
 
+    const requestId = resendRequestId.current + 1
+    resendRequestId.current = requestId
     setResendStatus('sending')
     setResendErrorReason(null)
 
     try {
       await resendConfirmation(email)
+      if (requestId !== resendRequestId.current) return
       setResendStatus('sent')
     } catch (error: unknown) {
+      if (requestId !== resendRequestId.current) return
       setResendStatus('error')
       if (error instanceof ApiRequestError && error.status === 429) {
         setResendErrorReason('rate_limited')
@@ -230,7 +240,7 @@ export function LoginPage() {
         <Form
           form={form}
           onSubmit={handleSubmit}
-          onInvalid={() => setLoginError(null)}
+          onInvalid={resetSubmissionState}
           handleApiErrors={false}
           showRootError={false}
           className="gap-6"

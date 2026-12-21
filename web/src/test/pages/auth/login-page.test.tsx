@@ -300,4 +300,55 @@ describe('LoginPage', () => {
     expect(await screen.findByText('Не вдалося увійти')).toBeInTheDocument()
     expect(screen.getByText('Помилка сервера. Спробуйте ще раз пізніше.')).toBeInTheDocument()
   })
+
+  it('ignores stale resend confirmation result after a new login attempt', async () => {
+    const user = userEvent.setup()
+    const loginMock = jest.fn().mockRejectedValue(
+      new ApiRequestError(403, {
+        code: 'EMAIL_NOT_CONFIRMED',
+        message: 'Please confirm your email first',
+      }),
+    )
+
+    let resolveResend!: (value: { message: string }) => void
+    mockedResendConfirmation.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveResend = resolve
+        }),
+    )
+
+    renderLoginPage(loginMock)
+
+    const emailInput = screen.getByLabelText('Email')
+    const passwordInput = screen.getByLabelText('Пароль')
+    const submitButton = screen.getByRole('button', { name: 'Увійти' })
+
+    await user.type(emailInput, 'first@example.com')
+    await user.type(passwordInput, 'password123')
+    await user.click(submitButton)
+
+    await user.click(await screen.findByRole('button', { name: 'Надіслати лист ще раз' }))
+    expect(mockedResendConfirmation).toHaveBeenCalledWith('first@example.com')
+
+    await user.clear(emailInput)
+    await user.type(emailInput, 'second@example.com')
+    await user.click(submitButton)
+
+    expect(
+      await screen.findByText(
+        'Ми надіслали лист на second@example.com. Перейдіть за посиланням у ньому.',
+      ),
+    ).toBeInTheDocument()
+
+    await act(async () => {
+      resolveResend({ message: 'Sent' })
+      await Promise.resolve()
+    })
+
+    expect(
+      screen.queryByText('Лист надіслано повторно на second@example.com.'),
+    ).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Надіслати лист ще раз' })).toBeEnabled()
+  })
 })
