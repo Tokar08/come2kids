@@ -39,6 +39,7 @@ type LoginErrorState =
   | { type: 'generic'; message?: string }
 
 type ResendStatus = 'idle' | 'sending' | 'sent' | 'error'
+type ResendErrorReason = 'rate_limited' | 'generic'
 
 export function LoginPage() {
   const { t } = useTranslation('auth')
@@ -47,7 +48,7 @@ export function LoginPage() {
 
   const [loginError, setLoginError] = useState<LoginErrorState | null>(null)
   const [resendStatus, setResendStatus] = useState<ResendStatus>('idle')
-  const [resendErrorMessage, setResendErrorMessage] = useState<string | null>(null)
+  const [resendErrorReason, setResendErrorReason] = useState<ResendErrorReason | null>(null)
 
   useDocumentTitle(t('login.pageTitle'))
 
@@ -68,7 +69,7 @@ export function LoginPage() {
   const handleSubmit = async (values: LoginFormValues) => {
     setLoginError(null)
     setResendStatus('idle')
-    setResendErrorMessage(null)
+    setResendErrorReason(null)
 
     try {
       await login(values)
@@ -76,8 +77,6 @@ export function LoginPage() {
       if (error instanceof ApiRequestError) {
         if (error.status === 401 || error.code === 'INVALID_CREDENTIALS') {
           setLoginError({ type: 'invalid_credentials' })
-          setError('email', { type: 'server', message: t('login.errors.checkEmail') })
-          setError('password', { type: 'server', message: t('login.errors.checkPassword') })
           return
         }
 
@@ -124,7 +123,7 @@ export function LoginPage() {
     if (resendStatus === 'sending') return
 
     setResendStatus('sending')
-    setResendErrorMessage(null)
+    setResendErrorReason(null)
 
     try {
       await resendConfirmation(email)
@@ -132,9 +131,9 @@ export function LoginPage() {
     } catch (error: unknown) {
       setResendStatus('error')
       if (error instanceof ApiRequestError && error.status === 429) {
-        setResendErrorMessage(t('login.errors.tooManyRequestsDescription'))
+        setResendErrorReason('rate_limited')
       } else {
-        setResendErrorMessage(t('login.errors.resendError'))
+        setResendErrorReason('generic')
       }
     }
   }
@@ -176,9 +175,11 @@ export function LoginPage() {
                 </Link>
               )}
 
-              {resendStatus === 'error' && resendErrorMessage && (
+              {resendStatus === 'error' && resendErrorReason && (
                 <p role="alert" className="typo-body-s text-text-danger">
-                  {resendErrorMessage}
+                  {resendErrorReason === 'rate_limited'
+                    ? t('login.errors.tooManyRequestsDescription')
+                    : t('login.errors.resendError')}
                 </p>
               )}
             </div>
@@ -204,6 +205,12 @@ export function LoginPage() {
     )
   }
 
+  const isInvalidCredentials = loginError?.type === 'invalid_credentials'
+  const emailError =
+    errors.email?.message ?? (isInvalidCredentials ? t('login.errors.checkEmail') : undefined)
+  const passwordError =
+    errors.password?.message ?? (isInvalidCredentials ? t('login.errors.checkPassword') : undefined)
+
   return (
     <div className="px-4 py-12 sm:py-16">
       <AuthCard
@@ -223,6 +230,7 @@ export function LoginPage() {
         <Form
           form={form}
           onSubmit={handleSubmit}
+          onInvalid={() => setLoginError(null)}
           handleApiErrors={false}
           showRootError={false}
           className="gap-6"
@@ -234,7 +242,7 @@ export function LoginPage() {
             placeholder={t('login.emailPlaceholder')}
             leftIcon={<MailIcon />}
             disabled={isSubmitting}
-            error={errors.email?.message}
+            error={emailError}
             {...register('email')}
           />
 
@@ -243,7 +251,7 @@ export function LoginPage() {
             autoComplete="current-password"
             placeholder={t('login.passwordPlaceholder')}
             disabled={isSubmitting}
-            error={errors.password?.message}
+            error={passwordError}
             {...register('password')}
           />
 

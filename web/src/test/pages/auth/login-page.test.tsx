@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { act } from '@testing-library/react'
 
 import { AuthContext, type AuthContextValue } from '@/context/auth-context'
 import { i18n } from '@/i18n'
@@ -83,6 +84,33 @@ describe('LoginPage', () => {
     )
     expect(screen.getByRole('button', { name: 'Увійти' })).toBeInTheDocument()
     expect(document.title).toContain('Вхід')
+  })
+
+  it('re-translates 401 field hints when locale changes', async () => {
+    const user = userEvent.setup()
+    const loginMock = jest.fn().mockRejectedValue(
+      new ApiRequestError(401, {
+        code: 'INVALID_CREDENTIALS',
+        message: 'Invalid email or password',
+      }),
+    )
+
+    renderLoginPage(loginMock)
+
+    await user.type(screen.getByLabelText('Email'), 'olena@gmail.com')
+    await user.type(screen.getByLabelText('Пароль'), 'wrong-pass')
+    await user.click(screen.getByRole('button', { name: 'Увійти' }))
+
+    expect(await screen.findByText('Перевірте email')).toBeInTheDocument()
+    expect(screen.getByText('Перевірте пароль')).toBeInTheDocument()
+
+    await act(async () => {
+      await i18n.changeLanguage('en')
+    })
+
+    expect(screen.getByText('Invalid email or password')).toBeInTheDocument()
+    expect(screen.getByText('Check your email')).toBeInTheDocument()
+    expect(screen.getByText('Check your password')).toBeInTheDocument()
   })
 
   it('validates required fields and email format before submitting', async () => {
