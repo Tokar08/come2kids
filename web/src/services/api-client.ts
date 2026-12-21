@@ -28,6 +28,8 @@ export class ApiRequestError extends Error {
   readonly code: string
   readonly details: ApiError['details']
   readonly errors: ApiError['errors']
+  readonly appealToken: ApiError['appeal_token']
+  readonly appealTokenExpiresIn: ApiError['appeal_token_expires_in']
 
   constructor(status: number, payload: ApiError) {
     super(payload.message)
@@ -36,6 +38,42 @@ export class ApiRequestError extends Error {
     this.code = payload.code
     this.details = payload.details
     this.errors = payload.errors
+
+    const isBlockedResponse = status === 403 && payload.code === 'USER_BLOCKED'
+    const appealToken =
+      isBlockedResponse && typeof payload.appeal_token === 'string'
+        ? payload.appeal_token
+        : undefined
+    const appealTokenExpiresIn =
+      isBlockedResponse && typeof payload.appeal_token_expires_in === 'number'
+        ? payload.appeal_token_expires_in
+        : undefined
+
+    Object.defineProperties(this, {
+      appealToken: {
+        value: appealToken,
+        enumerable: false,
+        writable: false,
+        configurable: false,
+      },
+      appealTokenExpiresIn: {
+        value: appealTokenExpiresIn,
+        enumerable: false,
+        writable: false,
+        configurable: false,
+      },
+    })
+  }
+
+  toJSON() {
+    return {
+      name: this.name,
+      message: this.message,
+      status: this.status,
+      code: this.code,
+      details: this.details,
+      errors: this.errors,
+    }
   }
 }
 

@@ -176,4 +176,60 @@ describe('apiClient', () => {
     await expect(request).rejects.toBeInstanceOf(ApiRequestError)
     await expect(request).rejects.toMatchObject({ status: 0, code: 'UNKNOWN' })
   })
+
+  it('preserves appeal token fields as non-enumerable on 403 USER_BLOCKED responses', async () => {
+    const details = [{ field: 'block_reason', message: 'Violation of terms' }]
+    reply = {
+      status: 403,
+      data: {
+        code: 'USER_BLOCKED',
+        message: 'Account is blocked',
+        details,
+        appeal_token: 'appeal-jwt-token',
+        appeal_token_expires_in: 1800,
+      },
+    }
+
+    const error = await apiRequest('/api/v1/auth/login', {
+      method: 'POST',
+      data: { email: 'blocked@example.com', password: 'password123' },
+      skipAuthRedirect: true,
+    }).catch((err: unknown) => err)
+
+    expect(error).toBeInstanceOf(ApiRequestError)
+    const apiError = error as ApiRequestError
+    expect(apiError).toMatchObject({
+      status: 403,
+      code: 'USER_BLOCKED',
+      details,
+    })
+    expect(apiError.appealToken).toBe('appeal-jwt-token')
+    expect(apiError.appealTokenExpiresIn).toBe(1800)
+    expect(Object.keys(apiError)).not.toContain('appealToken')
+    expect(Object.keys(apiError)).not.toContain('appealTokenExpiresIn')
+    expect(JSON.stringify(apiError)).not.toContain('appeal-jwt-token')
+  })
+
+  it('ignores appeal token fields on non-USER_BLOCKED 403 responses', async () => {
+    reply = {
+      status: 403,
+      data: {
+        code: 'EMAIL_NOT_CONFIRMED',
+        message: 'Confirm email',
+        appeal_token: 'leaked-token',
+        appeal_token_expires_in: 1800,
+      },
+    }
+
+    const error = await apiRequest('/api/v1/auth/login', {
+      method: 'POST',
+      data: { email: 'user@example.com', password: 'password123' },
+      skipAuthRedirect: true,
+    }).catch((err: unknown) => err)
+
+    expect(error).toBeInstanceOf(ApiRequestError)
+    const apiError = error as ApiRequestError
+    expect(apiError.appealToken).toBeUndefined()
+    expect(apiError.appealTokenExpiresIn).toBeUndefined()
+  })
 })
