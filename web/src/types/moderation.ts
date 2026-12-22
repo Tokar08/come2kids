@@ -1,3 +1,4 @@
+// web/src/types/moderation.ts
 import type { Pagination } from './api'
 
 /** Collection envelope returned by every index endpoint. */
@@ -9,14 +10,6 @@ export interface Paginated<T> {
 /** Single-resource envelope returned by show and decision endpoints. */
 export interface Envelope<T> {
   data: T
-}
-
-/** `ModerationFields.user_summary` on the API. */
-export interface UserSummary {
-  id: number
-  email: string
-  first_name: string | null
-  last_name: string | null
 }
 
 export type OrganizationStatus = 'pending_approval' | 'approved' | 'rejected' | 'blocked'
@@ -32,7 +25,14 @@ export interface Translation {
   description: string | null
 }
 
-/** `Api::ModerationOrganizationBlueprint`. */
+export interface UserSummary {
+  id: number
+  email: string
+  first_name: string | null
+  last_name: string | null
+  platform_role?: 'user' | 'moderator' | 'organizer'
+}
+
 export interface ModerationOrganization {
   id: number
   slug: string
@@ -46,13 +46,14 @@ export interface ModerationOrganization {
   logo_url: string | null
   rejection_reason: string | null
   block_reason: string | null
+  approved_by_id?: number | null
+  blocked_by_id?: number | null
   translations: Translation[]
   owner: UserSummary | null
   created_at: string
   updated_at: string
 }
 
-/** `Api::ModerationEventBlueprint`. */
 export interface ModerationEvent {
   id: number
   title: string
@@ -79,7 +80,6 @@ export interface RevisionChange {
   new: unknown
 }
 
-/** `Api::ModerationEventRevisionBlueprint`. */
 export interface ModerationRevision {
   id: number
   event_id: number
@@ -101,17 +101,14 @@ export interface AppealTarget {
   blocked: boolean
   block_reason: string | null
   blocked_at: string | null
-  /** Organization targets only. */
   name?: string
   slug?: string
   status?: OrganizationStatus
-  /** User targets only. */
   email?: string
   first_name?: string | null
   last_name?: string | null
 }
 
-/** `Api::AppealBlueprint`, moderator view. */
 export interface ModerationAppeal {
   id: number
   target_type: 'User' | 'Organization'
@@ -124,7 +121,6 @@ export interface ModerationAppeal {
   created_at: string
 }
 
-/** `Api::ModerationLogBlueprint`. */
 export interface ModerationLog {
   id: number
   entity_type: string
@@ -135,7 +131,6 @@ export interface ModerationLog {
   created_at: string
 }
 
-/** `Api::ActivityLogBlueprint` (MongoDB, `GET moderation/activity-logs`). */
 export interface ActivityLog {
   id: string
   user_id: number | null
@@ -151,7 +146,6 @@ export interface ActivityLog {
   timestamp: string
 }
 
-/** `Api::UserBlueprint` (question and answer authors). */
 export interface QuestionAuthor {
   id: number
   first_name: string | null
@@ -168,7 +162,6 @@ export interface Answer {
   created_at: string
 }
 
-/** `Api::QuestionBlueprint`. */
 export interface Question {
   id: number
   target_type: 'Platform' | 'Event' | 'Organization'
@@ -178,9 +171,10 @@ export interface Question {
   author: QuestionAuthor
   answers: Answer[]
   created_at: string
+  event_id?: number
+  event_title?: string
 }
 
-/** `Api::OrganizationReviewBlueprint`. */
 export interface OrganizationReview {
   id: number
   organization_id: number
