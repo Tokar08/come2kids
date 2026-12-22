@@ -94,7 +94,7 @@ export function LoginPage() {
     resetSubmissionState()
 
     try {
-      await login(values)
+      await login({ ...values, email: values.email ?? '' })
     } catch (error: unknown) {
       if (error instanceof ApiRequestError) {
         if (error.status === 401 || error.code === 'INVALID_CREDENTIALS') {

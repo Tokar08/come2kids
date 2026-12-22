@@ -7,6 +7,7 @@ import axios, {
 import { env } from '@/config'
 import { redirectToLogin } from '@/services'
 import type { ApiError } from '@/types'
+
 declare module 'axios' {
   export interface AxiosRequestConfig {
     skipAuthRedirect?: boolean
@@ -95,9 +96,14 @@ apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
 apiClient.interceptors.response.use(
   (response) => response,
   (error: AxiosError<ApiError>) => {
+    if (axios.isCancel(error)) {
+      return Promise.reject(error)
+    }
+
     if (error.response?.status === 401 && !error.config?.skipAuthRedirect) {
       redirectToLogin()
     }
+
     const status = error.response?.status ?? 0
     const data: unknown = error.response?.data
     const isStandardPayload =
